@@ -76,7 +76,7 @@ Every problem is a `ProblemDefinition` class (in `problem.datastructures` or `pr
   - Gotcha: the claim is a bulk update that clears the persistence context, so build any response *before* calling it.
 - **`ratelimit.UserRateLimiter`:** in-memory Bucket4j limits per user and action.
 - **Security headers:** `security.SecurityHeaders` defines the shared CSP, used by both profiles. A new CDN script must be from cdnjs or jsDelivr, pinned, with an SRI hash. Otherwise vendor it under `static/vendor/`.
-- **`/api/**` in prod:** returns 401 instead of redirecting to login. Every state-changing `fetch` must send `csrfHeaders()` from `static/js/csrf.js`; the tokens come from the `fragments/csrf` meta fragment.
+- **`/api/**` and the two run endpoints (`POST /sandbox/run`, `POST /problems/*/run`) in prod:** return 401 instead of redirecting to login, because `fetch` cannot follow the cross-origin redirect to GitHub and would only report "Failed to fetch". Every state-changing `fetch` must send `csrfHeaders()` from `static/js/csrf.js`; the tokens come from the `fragments/csrf` meta fragment.
 
 ### Tests
 

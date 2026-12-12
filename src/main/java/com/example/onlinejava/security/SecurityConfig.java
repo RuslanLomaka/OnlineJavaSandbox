@@ -4,6 +4,7 @@ import com.example.onlinejava.user.AppUserLoginService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.web.SecurityFilterChain;
@@ -11,6 +12,7 @@ import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import org.springframework.security.web.authentication.LoginUrlAuthenticationEntryPoint;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 import org.springframework.security.web.util.matcher.AnyRequestMatcher;
+import org.springframework.security.web.util.matcher.OrRequestMatcher;
 
 /**
  * Security configuration active when the {@code dev} profile is not set,
@@ -56,14 +58,19 @@ public class SecurityConfig {
             .userInfoEndpoint(userInfo -> userInfo.userService(appUserLoginService))
             .defaultSuccessUrl("/sandbox", true))
 
-        // JSON API calls get a plain 401 instead of a redirect to GitHub, so
-        // the page's JavaScript can show a "please sign in" message. Pages
-        // keep redirecting to the GitHub login. Registering any entry point
-        // here replaces oauth2Login's default, so both must be listed.
+        // JSON API calls and the run endpoints (all called with fetch) get a
+        // plain 401 instead of a redirect to GitHub: fetch cannot follow a
+        // cross-origin redirect and would only report "Failed to fetch", so
+        // the page's JavaScript shows a "please sign in" message instead.
+        // Pages keep redirecting to the GitHub login. Registering any entry
+        // point here replaces oauth2Login's default, so both must be listed.
         .exceptionHandling(exceptions -> exceptions
             .defaultAuthenticationEntryPointFor(
                 new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
-                PathPatternRequestMatcher.pathPattern("/api/**"))
+                new OrRequestMatcher(
+                    PathPatternRequestMatcher.pathPattern("/api/**"),
+                    PathPatternRequestMatcher.pathPattern(HttpMethod.POST, "/sandbox/run"),
+                    PathPatternRequestMatcher.pathPattern(HttpMethod.POST, "/problems/*/run")))
             .defaultAuthenticationEntryPointFor(
                 new LoginUrlAuthenticationEntryPoint(GITHUB_LOGIN_URL),
                 AnyRequestMatcher.INSTANCE))

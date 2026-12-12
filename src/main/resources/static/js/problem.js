@@ -41,6 +41,12 @@ async function runTests() {
             },
             body: editor.getValue()
         });
+        // 401: the login session ran out. 403: it ran out and took the CSRF
+        // token with it (a new session gets a new token).
+        if (response.status === 401 || response.status === 403) {
+            showOutput("Your session has expired. Reload the page and sign in again.");
+            return;
+        }
         const result = await response.text();
         showOutput(response.ok ? result : `Error (${response.status}): ${result}`);
     } catch (error) {

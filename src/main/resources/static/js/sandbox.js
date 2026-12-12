@@ -42,6 +42,11 @@ function saveCode(code) {
 
 let editor;
 
+// Shown when the login session has run out (after 30 minutes without activity).
+const SESSION_EXPIRED =
+    "Your session has expired. Reload the page and sign in again.\n" +
+    "Your code is saved in this browser, so nothing is lost.";
+
 async function runCode() {
     runButton.disabled = true;
     showOutput(
@@ -56,7 +61,7 @@ async function runCode() {
             headers: { "Content-Type": "text/plain;charset=UTF-8" },
             body: editor.getValue()
         });
-        showOutput(await response.text());
+        showOutput(response.status === 401 ? SESSION_EXPIRED : await response.text());
     } catch (error) {
         showOutput("Request failed:\n" + error.message);
     } finally {
