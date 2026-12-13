@@ -91,6 +91,23 @@ class SecurityConfigTest {
   }
 
   @Test
+  void anonymousSandboxRunGetsUnauthorizedInsteadOfRedirect() throws Exception {
+    mockMvc.perform(post("/sandbox/run")
+            .contentType(MediaType.TEXT_PLAIN)
+            .content("public class Main {}"))
+        .andExpect(status().isUnauthorized());
+  }
+
+  @Test
+  void anonymousProblemRunGetsUnauthorizedInsteadOfRedirect() throws Exception {
+    mockMvc.perform(post("/problems/bubble-sort/run")
+            .with(csrf())
+            .contentType(MediaType.TEXT_PLAIN)
+            .content("return;"))
+        .andExpect(status().isUnauthorized());
+  }
+
+  @Test
   void anonymousUserCannotReachProblemPages() throws Exception {
     mockMvc.perform(get("/problems/arrays/bubble-sort"))
         .andExpect(status().is3xxRedirection());
