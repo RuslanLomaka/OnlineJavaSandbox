@@ -89,7 +89,7 @@ jobs:
         run: ./mvnw clean verify
 
   deploy:
-    name: Deploy to Raspberry Pi
+    name: Deploy to production
     runs-on: ubuntu-latest
     needs: test
 
@@ -148,6 +148,6 @@ jobs:
               sleep 5
             done
             echo "App did not respond on port 8080 within 150s."
-            echo "Check it on the Pi with: docker compose logs --tail=100 app"
+            echo "Check it on the server with: docker compose logs --tail=100 app"
             exit 1
           '
