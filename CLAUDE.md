@@ -29,7 +29,7 @@ Two modes, both documented in `readme.md`:
 
 Either way, before first run: `docker pull eclipse-temurin:21-jdk` — this is the image the sandbox runner containers use, and code execution will fail without it. `docker ps` must work without `sudo`/elevated permissions.
 
-Java 21 is the Maven-declared target (`pom.xml`), matching CI, the runner image and the Pi.
+Java 21 is the Maven-declared target (`pom.xml`), matching CI, the runner image and the production server.
 
 ## Architecture
 
@@ -101,4 +101,4 @@ Every problem is a `ProblemDefinition` class (in `problem.datastructures` or `pr
 
 ### CI/CD
 
-`.github/workflows/ci-cd.yml`: on PR/push to `master`, runs Checkstyle (annotates violations via a GitHub Check even though the job doesn't hard-fail until a later explicit step) then `./mvnw clean verify` against a real Postgres service container. On push to `master` only, a second job deploys by SSHing (over Tailscale) into a Raspberry Pi, `git reset --hard origin/master`, and `docker compose up -d --build`. There is no staging environment — pushes to `master` deploy straight to the live Pi.
+`.github/workflows/ci-cd.yml`: on PR/push to `master`, runs Checkstyle (annotates violations via a GitHub Check even though the job doesn't hard-fail until a later explicit step) then `./mvnw clean verify` against a real Postgres service container. On push to `master` only, a second job ("Deploy to production") deploys by SSHing (over Tailscale) into the production server, `git reset --hard origin/master`, and `docker compose up -d --build`. There is no staging environment — pushes to `master` deploy straight to the live server. The deploy secrets keep their old `PI_HOST`, `PI_USER` and `PI_SSH_PRIVATE_KEY` names.
