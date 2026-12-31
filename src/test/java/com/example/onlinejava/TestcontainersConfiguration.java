@@ -17,7 +17,9 @@ import org.testcontainers.postgresql.PostgreSQLContainer;
 public class TestcontainersConfiguration {
 
   /**
-   * Starts a PostgreSQL 17 container, matching the version in compose.yaml.
+   * Starts a PostgreSQL 17 container. Note: compose.yaml and the CI service
+   * container run PostgreSQL 18, so this is one major version behind
+   * production (as is {@code FlywayExistingDatabaseTest}).
    *
    * @return the container Spring Boot connects to
    */

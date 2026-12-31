@@ -163,17 +163,19 @@
 
     </section>
 
-    <!-- Drag (or focus and use the arrow keys) to resize the two panes. -->
-    <div class="pane-divider"
-         id="paneDivider"
-         role="separator"
-         tabindex="0"
-         aria-orientation="vertical"
-         aria-label="Resize the problem and editor panes"
-         aria-controls="workspace"
-         aria-valuemin="25"
-         aria-valuemax="70"
-         aria-valuenow="42"></div>
+    <!-- Drag (or focus and use the arrow keys) to resize the two panes. A
+         button, so it is in the tab order without tabindex; data-width is
+         the problem pane's width in percent, kept up to date by problem.js.
+         A button has no aria-valuenow, so after each arrow-key step
+         problem.js writes the new width into #paneWidthStatus, a hidden
+         live region that screen readers announce. -->
+    <button type="button"
+            class="pane-divider"
+            id="paneDivider"
+            aria-label="Resize the problem and editor panes (Left and Right arrow keys)"
+            aria-controls="workspace"
+            data-width="42"></button>
+    <span class="sr-only" id="paneWidthStatus" role="status"></span>
 
     <!-- ==================== RIGHT: CODE EDITOR ==================== -->
     <section class="pane pane-code" aria-label="Solution">

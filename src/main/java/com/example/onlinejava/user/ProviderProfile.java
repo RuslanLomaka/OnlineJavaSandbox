@@ -8,10 +8,11 @@ import org.springframework.security.oauth2.core.OAuth2Error;
  * Provider-independent view of the profile an OAuth2 provider returns.
  *
  * <p>Each provider names its attributes differently (GitHub uses
- * {@code id}/{@code login}/{@code avatar_url}, OIDC providers use
+ * {@code id}/{@code login}/{@code avatar_url}, OIDC providers would use
  * {@code sub}/{@code name}/{@code picture}); {@link #from(String, Map)} is the
- * single place that knows those differences. Adding a provider means adding
- * one case there.
+ * single place that knows those differences. Only GitHub is supported
+ * today and any other registration id is rejected, so adding a provider
+ * means adding a branch for it there.
  *
  * @param provider OAuth2 registration id, e.g. {@code github}
  * @param providerUserId the provider's stable id for the user

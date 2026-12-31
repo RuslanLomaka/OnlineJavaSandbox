@@ -13,6 +13,7 @@ import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -75,10 +76,11 @@ public class JavaRunnerService {
   static final int MAX_CONCURRENT_EXECUTIONS = 2;
 
   /**
-   * Bounds how many executions run concurrently. Acquired before a
-   * container starts and released once it finishes.
+   * Bounds how many executions run concurrently. Acquired before the
+   * temporary directory is created (see {@link #run}) and released once
+   * the container has finished.
    */
-  private final Semaphore executionSlots = new Semaphore(MAX_CONCURRENT_EXECUTIONS);
+  private final Semaphore executionSlots;
 
   /**
    * The root directory path where temporary sandbox execution
@@ -103,11 +105,28 @@ public class JavaRunnerService {
    * @param noNewPrivilegesFlag whether to enable the no-new-privileges
    *     security option for Docker containers
    */
+  @Autowired
   public JavaRunnerService(@Value("${sandbox.root}") final String sandboxRootPath,
                            @Value("${sandbox.no-new-privileges:true}")
                            final boolean noNewPrivilegesFlag) {
-    this.sandboxRoot = Path.of(sandboxRootPath);
-    this.noNewPrivileges = noNewPrivilegesFlag;
+    this(Path.of(sandboxRootPath), noNewPrivilegesFlag,
+        new Semaphore(MAX_CONCURRENT_EXECUTIONS));
+  }
+
+  /**
+   * Constructor with an explicit slot semaphore, so tests can hold every
+   * slot and observe what a waiting submission does. Spring uses the
+   * {@code @Autowired} constructor above, never this one.
+   *
+   * @param sandboxRoot root directory for temporary execution directories
+   * @param noNewPrivileges whether to enable the no-new-privileges option
+   * @param executionSlots bounds how many executions run at once
+   */
+  JavaRunnerService(final Path sandboxRoot, final boolean noNewPrivileges,
+                    final Semaphore executionSlots) {
+    this.sandboxRoot = sandboxRoot;
+    this.noNewPrivileges = noNewPrivileges;
+    this.executionSlots = executionSlots;
   }
 
   /**
@@ -116,13 +135,13 @@ public class JavaRunnerService {
    *
    * <p>This method performs the following steps:
    * <ol>
+   *   <li>Waits for a free execution slot if
+   *       {@value #MAX_CONCURRENT_EXECUTIONS} executions are already
+   *       running</li>
    *   <li>Creates a temporary directory for the execution
    *       environment</li>
    *   <li>Writes the source code to a Main.java file</li>
    *   <li>Sets appropriate file permissions for the source file</li>
-   *   <li>Waits for a free execution slot if
-   *       {@value #MAX_CONCURRENT_EXECUTIONS} executions are already
-   *       running</li>
    *   <li>Starts a sandboxed Docker container with resource limits
    *       and security constraints</li>
    *   <li>Compiles and executes the Java code inside the
@@ -136,7 +155,9 @@ public class JavaRunnerService {
    * security measures:
    * <ul>
    *   <li>No network access</li>
-   *   <li>Limited CPU, memory, and process count</li>
+   *   <li>Limited CPU and process count; a memory limit is set too,
+   *       but the current production host does not enforce it (see the
+   *       readme's "Current limitations")</li>
    *   <li>Limited open file descriptors and per-file size (ulimits)</li>
    *   <li>Captured output capped at {@value #MAX_OUTPUT_BYTES} bytes</li>
    *   <li>All capabilities dropped</li>
@@ -146,6 +167,12 @@ public class JavaRunnerService {
    *
    * <p>The temporary directory and Docker container are cleaned up
    * automatically after execution, regardless of success or failure.
+   *
+   * <p>The slot is taken <em>before</em> the temporary directory exists,
+   * so a directory only lives while its submission is actually running
+   * (at most {@value #EXECUTION_TIMEOUT_SECONDS} seconds plus cleanup),
+   * never while it waits in line. {@link SandboxReaperService} relies on
+   * that bound to tell a leftover directory from one still in use.
    *
    * @param sourceCode the Java source code to compile and execute,
    *     which should contain a public class named Main
@@ -158,20 +185,19 @@ public class JavaRunnerService {
     String containerName = null;
 
     try {
-      Files.createDirectories(sandboxRoot);
-
-      temporaryDirectory = Files.createTempDirectory(sandboxRoot, "java-sandbox-");
-
-      Path sourceFile = writeSourceFile(temporaryDirectory, sourceCode);
-      makeSourceReadableByRunner(temporaryDirectory, sourceFile);
-
-      containerName = "java-sandbox-" + UUID.randomUUID();
-      Path outputFile = temporaryDirectory.resolve("docker-output.txt");
-
-      List<String> dockerCommand = buildDockerCommand(temporaryDirectory, containerName);
-
       executionSlots.acquire();
       try {
+        Files.createDirectories(sandboxRoot);
+
+        temporaryDirectory = Files.createTempDirectory(sandboxRoot, "java-sandbox-");
+
+        Path sourceFile = writeSourceFile(temporaryDirectory, sourceCode);
+        makeSourceReadableByRunner(temporaryDirectory, sourceFile);
+
+        containerName = "java-sandbox-" + UUID.randomUUID();
+        Path outputFile = temporaryDirectory.resolve("docker-output.txt");
+
+        List<String> dockerCommand = buildDockerCommand(temporaryDirectory, containerName);
         return executeDockerCommand(dockerCommand, outputFile);
       } finally {
         executionSlots.release();

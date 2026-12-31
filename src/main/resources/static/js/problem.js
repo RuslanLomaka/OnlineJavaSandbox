@@ -87,15 +87,18 @@ viewButtons.forEach((button) => button.addEventListener("click", () => setView(b
 
 // ---------- Resizable divider (desktop) ----------
 // The left pane's width is a percentage in the --problem-width custom
-// property on <main>, saved in localStorage so it survives page loads.
+// property on <main>, mirrored in the divider's data-width and saved in
+// localStorage so it survives page loads. Arrow-key steps are announced
+// through the #paneWidthStatus live region (a button has no aria-valuenow).
 const divider = document.getElementById("paneDivider");
+const widthStatus = document.getElementById("paneWidthStatus");
 const WIDTH_KEY = "problem.paneWidth";
 const clampWidth = (percent) => Math.min(70, Math.max(25, percent));
 
 function setPaneWidth(percent) {
     const width = clampWidth(percent);
     workspace.style.setProperty("--problem-width", `${width}%`);
-    divider.setAttribute("aria-valuenow", String(Math.round(width)));
+    divider.dataset.width = String(Math.round(width));
     return width;
 }
 
@@ -113,7 +116,7 @@ divider.addEventListener("pointerdown", (event) => {
     };
     const stop = () => {
         workspace.classList.remove("is-resizing");
-        localStorage.setItem(WIDTH_KEY, divider.getAttribute("aria-valuenow"));
+        localStorage.setItem(WIDTH_KEY, divider.dataset.width);
         divider.removeEventListener("pointermove", move);
         divider.removeEventListener("pointerup", stop);
         divider.removeEventListener("pointercancel", stop);
@@ -127,8 +130,9 @@ divider.addEventListener("keydown", (event) => {
     const step = { ArrowLeft: -2, ArrowRight: 2 }[event.key];
     if (step) {
         event.preventDefault();
-        const width = setPaneWidth(Number(divider.getAttribute("aria-valuenow")) + step);
+        const width = setPaneWidth(Number(divider.dataset.width) + step);
         localStorage.setItem(WIDTH_KEY, String(width));
+        widthStatus.textContent = `Problem pane ${Math.round(width)}% wide`;
     }
 });
 

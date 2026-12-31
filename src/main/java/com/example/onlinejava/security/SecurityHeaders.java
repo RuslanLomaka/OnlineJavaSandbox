@@ -15,11 +15,17 @@ public final class SecurityHeaders {
    * <ul>
    *   <li>Scripts only from this site and the two pinned CDNs (all CDN
    *       scripts also carry SRI hashes); no inline scripts or eval.</li>
-   *   <li>Inline styles are allowed because CodeMirror, EasyMDE and the
-   *       emoji picker set styles at runtime.</li>
+   *   <li>Stylesheets from this site and the two CDNs. Inline styles are
+   *       allowed because code sets styles at runtime: the Monaco editor,
+   *       EasyMDE (via its bundled CodeMirror), the emoji picker, the
+   *       problem page's pane divider and the Theory tab's animation
+   *       player.</li>
    *   <li>Fonts from this site, cdnjs, and {@code data:} URLs (the code
    *       editor's icon font, e.g. the fold arrows, is embedded in its CSS).</li>
-   *   <li>Images only from this site (screenshots) and GitHub avatars.</li>
+   *   <li>Images from this site (screenshots), GitHub avatars, and
+   *       {@code data:}/{@code blob:} URLs, which vendored libraries use
+   *       for images they generate (e.g. the icons inlined in Monaco's
+   *       CSS).</li>
    *   <li>{@code fetch()} only to this site.</li>
    *   <li>Web workers (the code editor's) only from this site.</li>
    *   <li>No plugins, no framing, forms only post back to this site.</li>

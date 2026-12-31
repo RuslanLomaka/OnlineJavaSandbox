@@ -12,8 +12,7 @@ import org.springframework.stereotype.Component;
 
 /**
  * Picks up code-execution requests from the RabbitMQ queue and runs
- * them through {@link JavaRunnerService}, exactly as
- * {@link SandboxController} used to call it directly.
+ * them through {@link JavaRunnerService}.
  *
  * <p>This is the "consumer" side of the RabbitMQ RPC pattern. It reads
  * back the correlation ID {@link SandboxExecutionGateway} stamped on
@@ -29,7 +28,7 @@ import org.springframework.stereotype.Component;
 public class SandboxExecutionListener {
 
   /**
-   * The unchanged service that actually shells out to Docker.
+   * The service that actually shells out to Docker.
    */
   private final JavaRunnerService javaRunnerService;
 

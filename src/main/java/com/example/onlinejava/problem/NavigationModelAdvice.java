@@ -11,7 +11,8 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 /**
  * Supplies the navbar's "Data Structures" and "Algorithms" menus to every page
  * as the {@code navSections} model attribute, and the list of every problem
- * for the search palette (Ctrl+K, {@code /js/nav.js}) as {@code navProblems}.
+ * for the search palette (Ctrl/Cmd+K or {@code /}, {@code /js/nav.js}) as
+ * {@code navProblems}.
  *
  * <p>Problems are registered at startup and never change, so the menu model is
  * built once and reused.

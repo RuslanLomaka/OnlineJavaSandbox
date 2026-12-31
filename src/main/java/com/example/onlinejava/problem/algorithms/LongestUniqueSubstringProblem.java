@@ -8,18 +8,17 @@ import java.util.List;
 import org.springframework.stereotype.Component;
 
 /**
- * Defines the Longest Substring Without Repeating Characters problem.
- *
- * <p>Migrated from a hand-written page whose hidden tests were assembled in
- * the browser; the same tests now live only in {@link #buildTestSource}.
+ * Defines the Longest Substring Without Repeating Characters problem:
+ * metadata shown on the problem page and the hidden tests in
+ * {@link #buildTestSource}, which never reach the browser.
  */
 @Component
 public class LongestUniqueSubstringProblem implements ProblemDefinition {
 
   /**
-   * Harness code placed before the user's method body. Plain concatenation
-   * (not {@code String.formatted}) because the harness itself uses
-   * {@code printf} format specifiers.
+   * Harness code placed before the user's method body. Joined by plain
+   * concatenation rather than {@code String.formatted}, so the harness text
+   * can contain {@code %} without escaping it as {@code %%}.
    */
   private static final String HARNESS_START = """
       import java.util.HashMap;
