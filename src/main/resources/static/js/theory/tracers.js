@@ -705,7 +705,7 @@ function rotateArray({ nums = [1, 2, 3, 4, 5, 6, 7], k = 3 } = {}) {
 
 function productExceptSelf({ nums = [1, 2, 3, 4] } = {}) {
     const n = nums.length;
-    const answer = Array(n).fill("?");
+    const answer = new Array(n).fill("?");
     const frames = [];
     const snapshot = (caption, i, vars) => frames.push({
         caption,
@@ -768,7 +768,7 @@ function reverseWords({ s = "  the sky is blue " } = {}) {
 function validAnagram({ s = "anagram", t = "nagaram" } = {}) {
     const frames = [];
     const counts = new Map();
-    const letters = [...new Set([...s, ...t])].sort();
+    const letters = [...new Set([...s, ...t])].sort((a, b) => a.localeCompare(b));
     letters.forEach((c) => counts.set(c, 0));
     const snapshot = (caption, si = -1, ti = -1, bad = null) => frames.push({
         caption,
@@ -876,7 +876,7 @@ function groupAnagrams({ words = ["eat", "tea", "tan", "ate", "nat", "bat"] } = 
     });
     snapshot("Sort each word's letters to get its key; anagrams share a key.", -1);
     words.forEach((w, i) => {
-        const key = [...w].sort().join("");
+        const key = [...w].sort((a, b) => a.localeCompare(b)).join("");
         const isNew = !groups.has(key);
         if (isNew) groups.set(key, []);
         groups.get(key).push(w);
@@ -968,8 +968,10 @@ function dailyTemperatures({ temperatures = [73, 74, 75, 71, 69, 72, 76, 73] } =
     temperatures.forEach((t, day) => {
         while (waiting.length && temperatures[waiting[waiting.length - 1]] < t) {
             const earlier = waiting.pop();
-            answer[earlier] = day - earlier;
-            snapshot(`${t} > ${temperatures[earlier]}: day ${earlier} waited ${day} − ${earlier} = ${answer[earlier]} day${answer[earlier] === 1 ? "" : "s"}. Pop it.`, day, earlier);
+            const waited = day - earlier;
+            answer[earlier] = waited;
+            const unit = waited === 1 ? "day" : "days";
+            snapshot(`${t} > ${temperatures[earlier]}: day ${earlier} waited ${day} − ${earlier} = ${waited} ${unit}. Pop it.`, day, earlier);
         }
         waiting.push(day);
         snapshot(`Day ${day} (${t}) starts waiting: push it.`, day);
@@ -1116,7 +1118,7 @@ const buildTree = (nodes, i = 0) => (i < nodes.length && nodes[i] !== null && no
 
 /** Linked tree → heap-layout array of the given size. */
 const layoutTree = (root, size) => {
-    const out = Array(size).fill(null);
+    const out = new Array(size).fill(null);
     const place = (node, i) => {
         if (!node || i >= size) return;
         out[i] = node.val;
@@ -1299,7 +1301,7 @@ function floodFill({ image = [[1, 1, 1], [1, 1, 0], [1, 0, 1]], row: startRow = 
 function courseSchedule({ numCourses = 4, prerequisites = [[1, 0], [2, 0], [3, 1], [3, 2]] } = {}) {
     const frames = [];
     const next = Array.from({ length: numCourses }, () => []);
-    const inDegree = Array(numCourses).fill(0);
+    const inDegree = new Array(numCourses).fill(0);
     prerequisites.forEach(([a, b]) => {
         next[b].push(a);
         inDegree[a]++;
@@ -1999,7 +2001,7 @@ function combinationSum({ candidates = [2, 3, 6, 7], target = 7 } = {}) {
 
 function climbingStairs({ n = 6 } = {}) {
     const frames = [];
-    const ways = Array(n + 1).fill("?");
+    const ways = new Array(n + 1).fill("?");
     const snapshot = (caption, i = -1) => frames.push({
         caption,
         rows: [row("ways", ways, (k) => (k === i ? "found" : k === i - 1 || k === i - 2 ? "compare" : ways[k] === "?" ? "empty" : "done"),
@@ -2044,7 +2046,7 @@ function houseRobber({ houses = [2, 7, 9, 3, 1] } = {}) {
 
 function coinChange({ coins = [1, 3, 4], amount = 6 } = {}) {
     const frames = [];
-    const dp = Array(amount + 1).fill(Infinity);
+    const dp = new Array(amount + 1).fill(Infinity);
     dp[0] = 0;
     const show = () => dp.map((v) => (v === Infinity ? "∞" : v));
     const snapshot = (caption, a = -1, from = []) => frames.push({
