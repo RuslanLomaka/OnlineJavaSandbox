@@ -41,7 +41,7 @@ Java 21 is the Maven-declared target (`pom.xml`), matching CI, the runner image 
 
 All code-execution classes live in `com.example.onlinejava.sandbox`. `SandboxController` (`POST /sandbox/run` and `POST /problems/{slug}/run`, plain-text body) does not run code directly -- it hands the source to `SandboxExecutionGateway`, which sends it to RabbitMQ and blocks (`RabbitTemplate.convertSendAndReceive`, using RabbitMQ's direct reply-to) until a reply arrives. `SandboxExecutionListener` consumes the queue on a separate thread and calls `JavaRunnerService.run()`, which:
 
-1. Writes the source to a temp dir under `sandbox.root` as `Main.java` (submissions must define a public class `Main`).
+1. Takes one of `MAX_CONCURRENT_EXECUTIONS` (2) execution slots, *then* writes the source to a temp dir under `sandbox.root` as `Main.java` (submissions must define a public class `Main`). The order matters: `SandboxReaperService` deletes `java-sandbox-*` dirs older than 180 s, which is only safe because a dir never exists while its submission waits for a slot.
 2. Shells out to `docker run` via `ProcessBuilder` with a heavily locked-down container: `--network none`, `--cap-drop ALL`, `--pids-limit 32`, `--cpus 2`, `--read-only` root filesystem with only a small `tmpfs` at `/work` writable, and (in prod) `--security-opt no-new-privileges`. The source is bind-mounted read-only and copied into `/work` before `javac`/`java` run.
 3. Waits up to `EXECUTION_TIMEOUT_SECONDS` (100s), force-kills and returns a timeout message if exceeded.
 4. Always removes the named container and deletes the temp dir in a `finally` block, regardless of outcome.

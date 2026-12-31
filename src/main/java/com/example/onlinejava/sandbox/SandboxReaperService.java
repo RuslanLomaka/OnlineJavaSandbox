@@ -43,11 +43,21 @@ public class SandboxReaperService {
 
   /**
    * How old, in seconds, a sandbox container or temp directory must be
-   * before it is considered orphaned. Comfortably larger than
-   * {@code JavaRunnerService}'s execution timeout so an in-flight
-   * execution is never mistaken for an orphan.
+   * before it is considered orphaned: the execution timeout plus 80
+   * seconds of slack, i.e. 180.
+   *
+   * <p>Safe for both because {@link JavaRunnerService#run} creates them
+   * only after taking an execution slot, so neither exists while a
+   * submission waits in line; from then on a run lasts at most
+   * {@link JavaRunnerService#EXECUTION_TIMEOUT_SECONDS} plus a few seconds
+   * of force-kill and cleanup. If the directory were created before the
+   * slot, a queued submission could own one for a whole extra execution
+   * cycle and this reaper would delete it mid-run.
+   *
+   * <p>Package-visible so a test can check it stays above the timeout.
    */
-  private static final long ORPHAN_AGE_THRESHOLD_SECONDS = 180;
+  static final long ORPHAN_AGE_THRESHOLD_SECONDS =
+      JavaRunnerService.EXECUTION_TIMEOUT_SECONDS + 80L;
 
   /**
    * How often, in milliseconds, the reaper sweep runs.
