@@ -139,6 +139,18 @@ public class ValidParenthesesProblem implements ProblemDefinition {
                         false
                 );
 
+                test(
+                        "curly closes a round bracket",
+                        "(}",
+                        false
+                );
+
+                test(
+                        "curly closes a square bracket inside",
+                        "{[}]",
+                        false
+                );
+
                 System.out.println();
 
                 System.out.println(
@@ -179,7 +191,7 @@ public class ValidParenthesesProblem implements ProblemDefinition {
                         );
                     }
 
-                } catch (Exception exception) {
+                } catch (Exception | StackOverflowError exception) {
                     System.out.println("[ERROR] " + name);
                     System.out.println(
                             "        "

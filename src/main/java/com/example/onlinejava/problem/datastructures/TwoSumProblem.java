@@ -94,6 +94,27 @@ public class TwoSumProblem implements ProblemDefinition {
                         1,
                         new int[]{0, 1}
                 );
+
+                test(
+                        "first and last element",
+                        new int[]{1, 5, 3, 8},
+                        9,
+                        new int[]{0, 3}
+                );
+
+                test(
+                        "pair far apart",
+                        new int[]{4, 6, 1, 9, 2},
+                        6,
+                        new int[]{0, 4}
+                );
+
+                test(
+                        "zeros",
+                        new int[]{0, 4, 3, 0},
+                        0,
+                        new int[]{0, 3}
+                );
         
                 System.out.println();
                 System.out.println(
@@ -155,7 +176,7 @@ public class TwoSumProblem implements ProblemDefinition {
                         );
                     }
         
-                } catch (Exception exception) {
+                } catch (Exception | StackOverflowError exception) {
                     System.out.println("[ERROR] " + name);
                     System.out.println(
                             "        "
