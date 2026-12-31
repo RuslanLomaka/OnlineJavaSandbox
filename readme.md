@@ -518,7 +518,8 @@ docker compose logs -f app | grep <correlation-id>
 RabbitMQ's management UI is available at `http://localhost:15672` using the
 `RABBITMQ_USER`/`RABBITMQ_PASSWORD` from `.env` — useful for watching queue
 depth while multiple submissions run concurrently. `compose.yaml` publishes it
-(and PostgreSQL's `5433`, RabbitMQ's `5672`) on `127.0.0.1` only, so on the
+(and PostgreSQL's `5433`, RabbitMQ's `5672` and the app's `8080`, which the
+Cloudflare Tunnel reaches at `localhost:8080`) on `127.0.0.1` only, so on the
 server open it through an SSH tunnel: `ssh -L 15672:127.0.0.1:15672 <server>`.
 
 ## CI/CD

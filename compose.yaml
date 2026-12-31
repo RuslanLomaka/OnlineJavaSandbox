@@ -7,8 +7,13 @@ services:
     environment:
       # Always run production settings here; never rely on the default profile.
       SPRING_PROFILES_ACTIVE: prod
+    # Loopback only: the Cloudflare Tunnel (cloudflared, running natively on
+    # the host) reaches the app at http://localhost:8080, and so does the
+    # deploy's health check. Publishing on all interfaces would let clients
+    # bypass Cloudflare and send their own X-Forwarded-* headers, which the
+    # app trusts (server.forward-headers-strategy in application.properties).
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
       - postgres
     volumes:

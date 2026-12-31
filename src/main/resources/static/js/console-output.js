@@ -89,7 +89,7 @@ export async function responseMessage(response) {
     if (type.includes("json")) {
         try {
             reason = JSON.parse(body).detail || reason;
-        } catch (ignored) {
+        } catch (error_) {
             // Not valid JSON after all; show the raw body.
         }
     } else if (type.includes("html")) {
