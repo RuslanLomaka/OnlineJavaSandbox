@@ -30,7 +30,9 @@ public class ValidPalindromeProblem implements ProblemDefinition {
         .requirements(List.of(
             "Ignore characters that are not letters or digits.",
             "Treat uppercase and lowercase letters as equal.",
-            "An empty string or a string with no alphanumeric characters is a palindrome."
+            "An empty string or a string with no alphanumeric characters is a palindrome.",
+            "Letters outside the basic character set, such as 𐐀, count as one letter: "
+                + "compare code points (s.codePoints()), not chars."
         ))
         .examples(List.of(
             "Input: \"A man, a plan, a canal: Panama\" → Output: true",
@@ -169,7 +171,7 @@ public class ValidPalindromeProblem implements ProblemDefinition {
                         );
                     }
 
-                } catch (Exception exception) {
+                } catch (Exception | StackOverflowError exception) {
                     System.out.println("[ERROR] " + name);
                     System.out.println(
                             "        "

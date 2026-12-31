@@ -158,7 +158,7 @@ public class ReverseLinkedListProblem implements ProblemDefinition {
                         System.out.println("[PASS] " + name);
                     }
 
-                } catch (Exception exception) {
+                } catch (Exception | StackOverflowError exception) {
                     System.out.println("[ERROR] " + name);
                     System.out.println(
                             "        "

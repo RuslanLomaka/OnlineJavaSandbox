@@ -100,6 +100,8 @@ public class MaximumSubarrayProblem implements ProblemDefinition {
                         100
                 );
 
+                performanceTest();
+
                 System.out.println();
 
                 System.out.println(
@@ -115,6 +117,48 @@ public class MaximumSubarrayProblem implements ProblemDefinition {
                 } else {
                     System.exit(1);
                 }
+            }
+
+            // 200,000 values: one O(n) pass takes milliseconds, while checking
+            // every subarray (O(n^2)) takes about 20 billion steps.
+            private static void performanceTest() {
+                totalTests++;
+                String name = "Large array (must run in O(n) time)";
+                int size = 200_000;
+                int[] numbers = new int[size];
+                for (int i = 0; i < size; i++) {
+                    numbers[i] = i %% 3 == 0 ? -2 : 1;
+                }
+                numbers[size / 2] = 1_000;
+                try {
+                    long started = System.nanoTime();
+                    int actual = maxSubArray(numbers);
+                    long elapsedMillis = (System.nanoTime() - started) / 1_000_000;
+                    int expected = expectedMaxSubArray(numbers);
+                    if (actual == expected && elapsedMillis < 2_000) {
+                        passedTests++;
+                        System.out.println("[PASS] " + name + " (" + elapsedMillis + " ms)");
+                    } else {
+                        System.out.println("[FAIL] " + name);
+                        System.out.println("       Expected: " + expected + " in under 2000 ms");
+                        System.out.println("       Actual:   " + actual + " in "
+                                + elapsedMillis + " ms");
+                    }
+                } catch (Exception | StackOverflowError exception) {
+                    System.out.println("[ERROR] " + name);
+                    System.out.println("        " + exception.getClass().getSimpleName()
+                            + ": " + exception.getMessage());
+                }
+            }
+
+            private static int expectedMaxSubArray(int[] numbers) {
+                int best = numbers[0];
+                int current = numbers[0];
+                for (int i = 1; i < numbers.length; i++) {
+                    current = Math.max(numbers[i], current + numbers[i]);
+                    best = Math.max(best, current);
+                }
+                return best;
             }
 
             private static void test(
@@ -140,7 +184,7 @@ public class MaximumSubarrayProblem implements ProblemDefinition {
                         );
                     }
 
-                } catch (Exception exception) {
+                } catch (Exception | StackOverflowError exception) {
                     System.out.println("[ERROR] " + name);
                     System.out.println(
                             "        "

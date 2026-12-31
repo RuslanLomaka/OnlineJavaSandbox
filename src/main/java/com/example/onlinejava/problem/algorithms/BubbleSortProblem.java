@@ -5,6 +5,7 @@ import com.example.onlinejava.problem.Problem;
 import com.example.onlinejava.problem.ProblemDefinition;
 import com.example.onlinejava.problem.Topic;
 import java.util.List;
+import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
 
 /**
@@ -13,6 +14,9 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class BubbleSortProblem implements ProblemDefinition {
+
+  private static final Pattern BUILT_IN_SORT =
+      Pattern.compile("\\.\\s*(parallelSort|sort|sorted)\\s*\\(");
 
   /**
    * Returns the Bubble Sort problem's metadata and content.
@@ -38,6 +42,21 @@ public class BubbleSortProblem implements ProblemDefinition {
   }
 
   /**
+   * Reports whether the submitted code calls a built-in sort, which the
+   * problem forbids. Comments are ignored so that a note such as
+   * "do not use Arrays.sort" does not count.
+   *
+   * @param solutionCode the user's submitted method body
+   * @return true if the code, without comments, calls a built-in sort
+   */
+  static boolean usesBuiltInSort(String solutionCode) {
+    String withoutComments = solutionCode
+        .replaceAll("(?s)/\\*.*?\\*/", " ")
+        .replaceAll("//[^\\n]*", " ");
+    return BUILT_IN_SORT.matcher(withoutComments).find();
+  }
+
+  /**
    * Builds the complete Java source used to test a Bubble Sort solution.
    *
    * @param solutionCode the user's submitted method body
@@ -56,8 +75,24 @@ public class BubbleSortProblem implements ProblemDefinition {
         
             private static int passedTests = 0;
             private static int totalTests = 0;
+
+            // Set from the submitted code: true if it calls a built-in sort.
+            private static final boolean USES_BUILT_IN_SORT = %s;
         
             public static void main(String[] args) {
+                totalTests++;
+                if (USES_BUILT_IN_SORT) {
+                    System.out.println("[FAIL] sorts with bubble sort, not a built-in sort");
+                    System.out.println(
+                            "       Your code calls a built-in sort (Arrays.sort, "
+                                    + "Collections.sort, List.sort or sorted()); "
+                                    + "swap neighbouring values yourself instead."
+                    );
+                } else {
+                    passedTests++;
+                    System.out.println("[PASS] sorts with bubble sort, not a built-in sort");
+                }
+
                 test(
                         "empty array",
                         new int[]{},
@@ -151,7 +186,7 @@ public class BubbleSortProblem implements ProblemDefinition {
                         );
                     }
         
-                } catch (Exception exception) {
+                } catch (Exception | StackOverflowError exception) {
                     System.out.println("[ERROR] " + name);
                     System.out.println(
                             "        "
@@ -162,6 +197,6 @@ public class BubbleSortProblem implements ProblemDefinition {
                 }
             }
         }
-        """.formatted(solutionCode);
+        """.formatted(solutionCode, usesBuiltInSort(solutionCode));
   }
 }

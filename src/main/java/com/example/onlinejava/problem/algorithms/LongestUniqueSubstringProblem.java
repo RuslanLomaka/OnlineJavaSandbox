@@ -83,7 +83,7 @@ public class LongestUniqueSubstringProblem implements ProblemDefinition {
                       System.out.println("       Expected: " + expected);
                       System.out.println("       Actual:   " + actual);
                   }
-              } catch (Exception exception) {
+              } catch (Exception | StackOverflowError exception) {
                   System.out.println("[ERROR] " + name);
                   System.out.println("        " + exception.getClass().getSimpleName()
                           + ": " + exception.getMessage());
@@ -112,7 +112,7 @@ public class LongestUniqueSubstringProblem implements ProblemDefinition {
                       System.out.println("       Actual:   " + actual
                               + " in " + elapsedMillis + " ms");
                   }
-              } catch (Exception exception) {
+              } catch (Exception | StackOverflowError exception) {
                   System.out.println("[ERROR] " + name);
                   System.out.println("        " + exception.getClass().getSimpleName()
                           + ": " + exception.getMessage());
