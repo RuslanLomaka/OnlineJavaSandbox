@@ -9,6 +9,7 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.concurrent.locks.LockSupport;
 import java.util.function.BooleanSupplier;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
@@ -52,8 +53,10 @@ class JavaRunnerServiceTest {
 
   @Test
   void reaperThresholdLeavesRoomForFullExecution() {
-    assertThat(SandboxReaperService.ORPHAN_AGE_THRESHOLD_SECONDS)
-        .isGreaterThan(JavaRunnerService.EXECUTION_TIMEOUT_SECONDS + 30L);
+    final long reaperThreshold = SandboxReaperService.ORPHAN_AGE_THRESHOLD_SECONDS;
+    final long longestRun = JavaRunnerService.EXECUTION_TIMEOUT_SECONDS + 30L;
+
+    assertThat(reaperThreshold).isGreaterThan(longestRun);
   }
 
   private static long directoriesIn(final Path root) throws IOException {
@@ -62,14 +65,13 @@ class JavaRunnerServiceTest {
     }
   }
 
-  private static void waitUntil(final BooleanSupplier condition)
-      throws InterruptedException {
+  private static void waitUntil(final BooleanSupplier condition) {
     final long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(10);
     while (!condition.getAsBoolean()) {
       if (System.nanoTime() > deadline) {
         throw new AssertionError("condition not reached within 10 seconds");
       }
-      Thread.sleep(10);
+      LockSupport.parkNanos(TimeUnit.MILLISECONDS.toNanos(10));
     }
   }
 }

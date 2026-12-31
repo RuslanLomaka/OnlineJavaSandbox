@@ -13,6 +13,7 @@ import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -104,6 +105,7 @@ public class JavaRunnerService {
    * @param noNewPrivilegesFlag whether to enable the no-new-privileges
    *     security option for Docker containers
    */
+  @Autowired
   public JavaRunnerService(@Value("${sandbox.root}") final String sandboxRootPath,
                            @Value("${sandbox.no-new-privileges:true}")
                            final boolean noNewPrivilegesFlag) {
@@ -113,7 +115,8 @@ public class JavaRunnerService {
 
   /**
    * Constructor with an explicit slot semaphore, so tests can hold every
-   * slot and observe what a waiting submission does.
+   * slot and observe what a waiting submission does. Spring uses the
+   * {@code @Autowired} constructor above, never this one.
    *
    * @param sandboxRoot root directory for temporary execution directories
    * @param noNewPrivileges whether to enable the no-new-privileges option
