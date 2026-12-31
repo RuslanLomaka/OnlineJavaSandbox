@@ -1,5 +1,12 @@
 # Architecture options: plug-and-play problems (Java now, other languages later)
 
+> **Status: implemented; kept as a historical record.** The "Context" below describes the code
+> before the change (one page, CSS and JS file per problem, CodeMirror, hidden tests assembled in
+> the browser). What was built: every problem is a `ProblemDefinition` registered in
+> `ProblemRegistry`, rendered by one template and one script, with the hidden-test harness
+> assembled server-side and checked by `HarnessVerificationTest`. See `CLAUDE.md` ("Problem
+> pages") and the readme for the current design.
+
 ## Context
 
 Every new problem currently means writing a new Thymeleaf page, a new CSS file, a new JS

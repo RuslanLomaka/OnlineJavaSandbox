@@ -70,6 +70,10 @@ public final class SandboxController {
    * Builds the full test source for a registered problem (the user's
    * solution plus the problem's hidden tests) and executes it.
    *
+   * <p>Answers 404 for an unknown slug, and 400 when
+   * {@link SolutionCodeGuard} finds unbalanced braces (which could close
+   * the method early and inject code around the hidden tests).
+   *
    * @param slug problem slug
    * @param solutionCode solution code submitted by the user
    * @return test execution output

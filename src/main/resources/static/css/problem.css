@@ -10,7 +10,7 @@
 
    Desktop (> 900px): problem | divider | editor, side by side.
    The left pane's width is --problem-width, set by problem.js
-   when the divider is dragged.
+   when the divider is dragged or moved with the arrow keys.
    Phone (<= 900px): one view at a time, chosen by data-view on
    <main> (problem / theory / code / results) from the bottom
    tab bar (.mobile-tabs).

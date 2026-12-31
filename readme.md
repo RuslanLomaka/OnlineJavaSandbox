@@ -3,7 +3,7 @@
 > A browser-based Java playground and programming-practice platform built with Spring Boot, Docker, RabbitMQ, PostgreSQL, and GitHub OAuth — designed and built solo, in the open, as a real production system rather than a demo.
 
 **Status:** Early development, live in production
-**Last updated:** 25 September 2026
+**Last updated:** 31 December 2026
 **Live demo:** https://java.ruslanlomaka.org
 
 ## The idea
@@ -32,7 +32,7 @@ It's deliberately unfinished and honest about it — see [Current limitations](#
 
 **Code editor**
 
-- Monaco (the VS Code editor component), vendored and trimmed to only the languages this project needs: rainbow brackets, indentation guides, Java autocomplete, and IntelliJ shortcuts (Ctrl+Alt+L to format, Ctrl+Alt+O to optimize imports, Ctrl+Enter to run, Ctrl+D to duplicate a line).
+- Monaco (the VS Code editor component), vendored and trimmed to only the languages this project needs: rainbow brackets, indentation guides, Java autocomplete, and IntelliJ shortcuts (Ctrl+Alt+L to format, Ctrl+Enter to run, Ctrl+D to duplicate a line, Ctrl+/ to toggle a comment).
 - Java formatting runs **entirely client-side**: a vendored, lazily-loaded build of Prettier plus its Java plugin formats the code in the browser, with no round trip to the server. Formatting a whole file and formatting just a method body (used when a hidden-test harness needs to stay hidden) both go through the same formatter, wrapping/unwrapping a synthetic class as needed. This replaced an earlier server-side approach built on the Eclipse JDT parser/formatter — moving it into the browser cut out a network hop and a whole Java dependency.
 - A dedicated output classifier colours every line of program/test output by what it is — pass, fail, compiler error, stack trace, exception, summary — and renders a pass/fail status badge above the console. Output is always inserted as text, never HTML, so a program that prints `<script>` just prints that string.
 
@@ -59,7 +59,7 @@ It's deliberately unfinished and honest about it — see [Current limitations](#
 
 **Delivery pipeline**
 
-- Every pull request runs Checkstyle (Google Java Style), the full JUnit/Spring MVC-slice/Testcontainers-backed test suite against a real PostgreSQL container, the Node-based JS unit test suite (editor autocomplete, formatter, console classifier — pure functions, no framework needed), and a SonarQube Cloud quality gate that blocks merging on new bugs, vulnerabilities, or security hotspots.
+- Every pull request runs Checkstyle (Google Java Style), the full JUnit/Spring MVC-slice/Testcontainers-backed test suite against a real PostgreSQL container, the Node-based JS unit test suite (editor autocomplete, formatter, console classifier, Theory-tab animation tracers — pure functions, no framework needed), and a SonarQube Cloud quality gate that marks the pull request as failing on new bugs, vulnerabilities, or security hotspots (a failing check, not a hard block: merging is still a human decision).
 - CodeRabbit posts an AI-generated review with security-focused instructions per package on every pull request.
 - Renovate opens grouped pull requests for dependency updates (all minor/patch bumps across Maven, Docker images, GitHub Actions and CDN libraries grouped into one PR, major bumps left as their own reviewable PR) — except Postgres, where major-version bumps are disabled outright rather than left for review: one was merged as a routine tag swap and crash-looped the production database, since a Postgres major bump needs `pg_upgrade` or a dump/restore first, not just an image tag change.
 - Pushes to `master` deploy automatically: GitHub Actions connects to the production server over Tailscale, resets it to `origin/master`, and rebuilds with `docker compose up -d --build`. There is no staging environment.
@@ -68,12 +68,12 @@ It's deliberately unfinished and honest about it — see [Current limitations](#
 
 | Category | Technologies |
 |---|---|
-| Backend | Java 21, Spring Boot 4.1, Spring MVC, Spring Security + OAuth2 client (GitHub login), Spring Data JPA, Spring AMQP, Spring Validation, Thymeleaf |
+| Backend | Java 21, Spring Boot 4.2, Spring MVC, Spring Security + OAuth2 client (GitHub login), Spring Data JPA, Spring AMQP, Spring Validation, Thymeleaf |
 | Data & messaging | PostgreSQL, Flyway migrations, RabbitMQ (request/reply execution hop), Caffeine (in-memory rate-limit cache) |
 | Code execution | Docker, Docker Compose, `eclipse-temurin` JDK runner images |
-| Editor & frontend | Monaco editor (vendored), Prettier + `prettier-plugin-java` (vendored, client-side Java formatting), EasyMDE, highlight.js, DOMPurify, emoji-picker-element |
+| Editor & frontend | Monaco editor (vendored), Prettier + `prettier-plugin-java` (vendored, client-side Java formatting), EasyMDE, highlight.js, DOMPurify, emoji-picker-element, native MathML (Theory-tab math, no library) |
 | Content & security | commonmark-java, OWASP Java HTML Sanitizer, Bucket4j (rate limiting), Content-Security-Policy + hardening headers |
-| Testing & quality | JUnit 5, Spring MVC slice tests, Testcontainers (PostgreSQL), Node.js built-in test runner (`node --test`, for the JS formatter/console/autocomplete logic), Checkstyle (Google Java Style), SonarQube Cloud |
+| Testing & quality | JUnit 5, Spring MVC slice tests, Testcontainers (PostgreSQL), Node.js built-in test runner (`node --test`, for the JS formatter/console/autocomplete logic and the animation tracers), Checkstyle (Google Java Style), SonarQube Cloud |
 | Delivery & ops | GitHub Actions, Renovate (automated dependency updates), CodeRabbit (AI pull-request review), Cloudflare Tunnel, self-hosted server, Tailscale (CI-to-server deploy access) |
 
 ## Architecture at a glance
@@ -96,6 +96,7 @@ flowchart TB
     Root --> User
     Security --> User
     Sandbox --> Problem
+    Discussion --> Problem
     Discussion --> User
     Discussion --> Attachment
     Discussion --> Ratelimit
@@ -160,7 +161,7 @@ This is still an experimental project and not yet fully hardened for unrestricte
 ## Problem discussions
 
 Every registered problem has a discussion page at
-`/problems/{category}/{slug}/discussion`, linked from the problem page as
+`/problems/{topic}/{slug}/discussion`, linked from the problem page as
 "Discussion (N)". Only users signed in with GitHub can read or post.
 
 - **Users.** The first login creates an `app_user` row keyed by
@@ -185,7 +186,7 @@ Security measures:
 |---|---|
 | XSS via Markdown | Server-side HTML escaping → OWASP allowlist sanitizer → DOMPurify again in the browser (two independent layers) |
 | Tracking / exfiltration via images | Images may only point at this site's own `/attachments/{uuid}` URLs |
-| Malicious/oversized uploads | 2 MB / 4096×4096 px caps; format detected from file bytes, not the file name; every image is **re-encoded**, stripping EXIF/GPS metadata and anything else hidden in the file |
+| Malicious/oversized uploads | 2 MB per file, at most 4096 px per side and 10 megapixels; format detected from file bytes, not the file name; every image is **re-encoded**, stripping EXIF/GPS metadata and anything else hidden in the file |
 | Stale/unused uploads | Purged automatically after 24 hours if no post embeds them |
 | IDOR (editing/deleting someone else's post) | Ownership checked server-side, never trusted from the client |
 | CSRF | Every state-changing request requires a CSRF token |
@@ -200,6 +201,7 @@ Every problem goes through one generic, data-driven path:
 - Problem URLs are `/problems/{topic}/{slug}` (e.g. `/problems/sorting/bubble-sort`), rendered by one template (`problem.html`) and one script (`problem.js`). Older category URLs redirect permanently.
 - The full test harness (imports, student code, hidden tests) is assembled **server-side** (`ProblemDefinition.buildTestSource`); only the student's method body is ever sent to the browser, so hidden tests stay hidden.
 - `HarnessVerificationTest` compiles and runs every harness with a known-correct and a known-wrong reference solution (`src/test/resources/solutions/`), so a broken harness fails the build.
+- Every problem also has a Theory tab: a Thymeleaf fragment (`templates/theory/{slug}.html`) with the explanation and MathML, and a step-through animation produced by a pure JavaScript tracer (`static/js/theory/tracers.js`) that runs the real algorithm. Tests fail if a problem is missing either.
 
 Separately, code execution itself now goes through RabbitMQ as a real request/reply
 hop instead of being called directly — see [How execution works](#how-execution-works)
@@ -214,18 +216,18 @@ or the server at all.
 
 | Area | Progress |
 |---|---|
-| Near term | 9 / 12 |
+| Near term | 11 / 13 |
 | Database & users | 3 / 7 |
 | Security | 2 / 6 |
 | Delivery & tooling | 4 / 5 |
 | Collaboration | 0 / 7 |
 | Optional ideas | 0 / 5 |
-| **Total** | **18 / 42** |
+| **Total** | **20 / 43** |
 
 ### Near term
 
 - [x] create reusable problem definitions;
-- [x] separate hidden tests from HTML (done for Arrays problems);
+- [x] separate hidden tests from HTML;
 - [x] create a generic problem page;
 - [x] add output-size limits;
 - [x] add execution queue (concurrency limit);
@@ -304,7 +306,7 @@ I am ready to explain:
 - how the production deployment works;
 - how PostgreSQL and Docker Compose are configured;
 - how the CI/CD pipeline and quality gates (Checkstyle, SonarQube Cloud, CodeRabbit, Renovate) work;
-- why the remaining problem pages still need migrating to the generic architecture.
+- how a problem is defined once in Java and rendered, tested and explained (Theory tab) from that one definition.
 
 What I need from contributors:
 
@@ -337,7 +339,7 @@ You can start with something small:
 - improve CSS;
 - improve documentation;
 - review architecture;
-- help separate problem definitions from HTML;
+- add a Theory-tab explanation or animation for a new problem;
 - improve security;
 - open an issue.
 
@@ -355,7 +357,7 @@ for users and discussions.
 ### Requirements
 
 - Git;
-- JDK 17 or newer; JDK 21 is recommended;
+- JDK 21 (the version the build targets);
 - Docker Engine or Docker Desktop;
 - IntelliJ IDEA or another Java IDE.
 
@@ -368,10 +370,12 @@ git clone https://github.com/RuslanLomaka/OnlineJavaSandbox.git
 cd OnlineJavaSandbox
 ```
 
-Download the Java runner image before starting the application:
+Download the Java runner image before starting the application. The app
+runs it by digest (see `DOCKER_IMAGE` in `JavaRunnerService`), so pull that
+exact image, otherwise the first submission downloads it and can time out:
 
 ```bash
-docker pull eclipse-temurin:21-jdk
+docker pull eclipse-temurin@sha256:efd34b940f2d5a621605c8531c2afb7759c936b6c2ef637a69aa3bf3e1e789d1
 ```
 
 Verify that Docker works without `sudo`:
@@ -413,7 +417,7 @@ tables on the first start:
 
 ```bash
 docker run -d --name online-java-dev-db -p 127.0.0.1:5432:5432 \
-  -e POSTGRES_DB=online_java -e POSTGRES_HOST_AUTH_METHOD=trust postgres:17
+  -e POSTGRES_DB=online_java -e POSTGRES_HOST_AUTH_METHOD=trust postgres:18
 ```
 
 Dev mode connects to `jdbc:postgresql://127.0.0.1:5432/online_java` as user
@@ -466,11 +470,15 @@ POSTGRES_USER=postgres
 POSTGRES_PASSWORD=
 
 SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/online_java
-DOCKER_API_VERSION=1.41
 
 RABBITMQ_USER=
 RABBITMQ_PASSWORD=
 ```
+
+Optional: if the host's Docker daemon is older than the Docker CLI inside the
+app image, `docker run` fails with an API version error. Add
+`DOCKER_API_VERSION=<the daemon's API version>` (see `docker version`) to
+`.env` to pin the CLI to it.
 
 Do not commit `.env`. Deploying to a new host (including the production server)
 means setting all of these there manually — they are never carried over by a
@@ -513,13 +521,13 @@ for watching queue depth while multiple submissions run concurrently.
 
 ## CI/CD
 
-Every pull request against `master` runs Checkstyle, the full Java test suite against a real PostgreSQL service container, the Node-based JS unit tests (editor formatter, console classifier, autocomplete), and a SonarQube Cloud analysis with a quality gate that blocks merging on new bugs, vulnerabilities, or security hotspots. Pushes to `master` additionally deploy automatically: GitHub Actions connects to the production server over Tailscale, resets it to `origin/master`, and runs `docker compose up -d --build`. There is no staging environment — a merge to `master` goes straight to the live site.
+Every pull request against `master` runs Checkstyle, the full Java test suite against a real PostgreSQL service container, the Node-based JS unit tests (editor formatter, console classifier, autocomplete, Theory-tab tracers), and a SonarQube Cloud analysis whose quality gate marks the pull request as failing on new bugs, vulnerabilities, or security hotspots. Pushes to `master` additionally deploy automatically: GitHub Actions connects to the production server over Tailscale, resets it to `origin/master`, and runs `docker compose up -d --build`. There is no staging environment — a merge to `master` goes straight to the live site.
 
 CI does not run a RabbitMQ service — verified that the test suite still passes without one reachable, since Spring AMQP retries connecting in the background rather than failing application startup. The only cost is a noisy (harmless) connection-refused stack trace in the CI test logs.
 
 Renovate (`renovate.json`) opens grouped pull requests for outdated dependencies — all minor/patch bumps grouped into a single PR, whatever their source (Maven, Docker images, GitHub Actions, CDN libraries), and major version bumps left as their own individually-reviewable PR. It goes through the exact same CI pipeline as a human PR before it's mergeable, and is never auto-merged, precisely because there's no staging environment to catch a bad bump before it reaches production.
 
-One dependency is exempt from even getting a PR: Postgres major-version bumps are disabled entirely, after one was merged as a routine `docker-compose` tag update and crash-looped the production database on the Pi — a Postgres major upgrade needs `pg_upgrade` or a dump/restore first, and there's no way to express that as a mergeable one-line diff, so Renovate no longer proposes it at all.
+One dependency is exempt from even getting a PR: Postgres major-version bumps are disabled entirely, after one was merged as a routine `docker-compose` tag update and crash-looped the production database — a Postgres major upgrade needs `pg_upgrade` or a dump/restore first, and there's no way to express that as a mergeable one-line diff, so Renovate no longer proposes it at all.
 
 ## Code review with CodeRabbit
 

@@ -136,7 +136,9 @@ public class JavaRunnerService {
    * security measures:
    * <ul>
    *   <li>No network access</li>
-   *   <li>Limited CPU, memory, and process count</li>
+   *   <li>Limited CPU and process count; a memory limit is set too,
+   *       but the current production host does not enforce it (see the
+   *       readme's "Current limitations")</li>
    *   <li>Limited open file descriptors and per-file size (ulimits)</li>
    *   <li>Captured output capped at {@value #MAX_OUTPUT_BYTES} bytes</li>
    *   <li>All capabilities dropped</li>

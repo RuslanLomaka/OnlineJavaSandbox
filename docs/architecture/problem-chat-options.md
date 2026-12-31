@@ -1,5 +1,11 @@
 # Architecture options: per-problem discussion/chat
 
+> **Status: implemented; kept as a historical record.** The "Context" below describes the code
+> before the change (no `User` entity, no database). What was built: the `user`, `discussion`
+> and `attachment` packages (two-level threads, Markdown, reactions, screenshot uploads) on
+> PostgreSQL with Flyway. See `CLAUDE.md` ("Users, discussions and attachments") and the
+> readme's "Problem discussions" for the current design.
+
 ## Context
 
 The goal is a discussion feature on problem pages: users can post messages, insert code
