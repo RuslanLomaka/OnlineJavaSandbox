@@ -1,0 +1,22 @@
+        // Wrong on purpose: each node is only compared with its own children.
+        if (root == null) {
+            return true;
+        }
+        Deque<TreeNode> stack = new ArrayDeque<>();
+        stack.push(root);
+        while (!stack.isEmpty()) {
+            TreeNode node = stack.pop();
+            if (node.left != null) {
+                if (node.left.val >= node.val) {
+                    return false;
+                }
+                stack.push(node.left);
+            }
+            if (node.right != null) {
+                if (node.right.val <= node.val) {
+                    return false;
+                }
+                stack.push(node.right);
+            }
+        }
+        return true;

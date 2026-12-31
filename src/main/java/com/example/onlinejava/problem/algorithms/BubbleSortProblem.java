@@ -1,11 +1,11 @@
 package com.example.onlinejava.problem.algorithms;
 
 import com.example.onlinejava.problem.Difficulty;
+import com.example.onlinejava.problem.HarnessSource;
 import com.example.onlinejava.problem.Problem;
 import com.example.onlinejava.problem.ProblemDefinition;
 import com.example.onlinejava.problem.Topic;
 import java.util.List;
-import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
 
 /**
@@ -14,9 +14,6 @@ import org.springframework.stereotype.Component;
  */
 @Component
 public class BubbleSortProblem implements ProblemDefinition {
-
-  private static final Pattern BUILT_IN_SORT =
-      Pattern.compile("\\.\\s*(parallelSort|sort|sorted)\\s*\\(");
 
   /**
    * Returns the Bubble Sort problem's metadata and content.
@@ -43,17 +40,14 @@ public class BubbleSortProblem implements ProblemDefinition {
 
   /**
    * Reports whether the submitted code calls a built-in sort, which the
-   * problem forbids. Comments are ignored so that a note such as
-   * "do not use Arrays.sort" does not count.
+   * problem forbids. Delegates to {@link HarnessSource#usesBuiltInSort},
+   * which the other sorting problems use too.
    *
    * @param solutionCode the user's submitted method body
    * @return true if the code, without comments, calls a built-in sort
    */
   static boolean usesBuiltInSort(String solutionCode) {
-    String withoutComments = solutionCode
-        .replaceAll("(?s)/\\*.*?\\*/", " ")
-        .replaceAll("//[^\\n]*", " ");
-    return BUILT_IN_SORT.matcher(withoutComments).find();
+    return HarnessSource.usesBuiltInSort(solutionCode);
   }
 
   /**

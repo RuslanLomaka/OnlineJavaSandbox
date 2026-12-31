@@ -1,0 +1,18 @@
+        // Wrong on purpose: looping over totals first counts each ordering separately.
+        List<List<List<Integer>>> ways = new ArrayList<>();
+        for (int t = 0; t <= target; t++) {
+            ways.add(new ArrayList<>());
+        }
+        ways.get(0).add(new ArrayList<>());
+        for (int t = 1; t <= target; t++) {
+            for (int candidate : candidates) {
+                if (candidate <= t) {
+                    for (List<Integer> combination : ways.get(t - candidate)) {
+                        List<Integer> longer = new ArrayList<>(combination);
+                        longer.add(candidate);
+                        ways.get(t).add(longer);
+                    }
+                }
+            }
+        }
+        return ways.get(target);

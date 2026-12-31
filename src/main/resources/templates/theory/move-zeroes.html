@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Move Zeroes</title></head>
+<body>
+<!--
+    Theory tab for the Move Zeroes problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "move-zeroes" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Use two fingers. One reads every value; the other, <em>w</em>, marks where the next non-zero value belongs. Non-zero values are copied forward in the order they are read, so their order never changes. Whatever is left after <em>w</em> at the end becomes zero.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="move-zeroes" data-viz-title="Move Zeroes with a write index"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>w</mi><mo>=</mo><mo>|</mo><mo>{</mo><mi>j</mi><mo>&lt;</mo><mi>i</mi><mo>:</mo><msub><mi>a</mi><mi>j</mi></msub><mo>≠</mo><mn>0</mn><mo>}</mo><mo>|</mo></mrow></math>
+        <p>After reading the first i values, w counts the non-zero values among them, and nums[0..w) holds exactly those values in their original order.</p>
+    </div>
+    <p>Because w ≤ i at every step, writing to nums[w] never overwrites a value that has not been read yet. That is what makes the in-place copy safe.</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math> one pass to copy, one to fill zeros.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math>: two indexes.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Removing zeros as you go</strong>: each removal shifts the rest of the array, which is <math><mi>O</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false">)</mo></math>.</li>
+            <li><strong>Swapping a zero with the last element</strong>: fast, but the non-zero values come out in the wrong order.</li>
+            <li><strong>Forgetting the tail</strong>: the positions after w still hold old values until you overwrite them with 0.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

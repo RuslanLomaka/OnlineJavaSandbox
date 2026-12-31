@@ -1,0 +1,10 @@
+        // Wrong on purpose: dividing the total product fails as soon as there is a zero.
+        int total = 1;
+        for (int value : nums) {
+            total *= value;
+        }
+        int[] answer = new int[nums.length];
+        for (int i = 0; i < nums.length; i++) {
+            answer[i] = total / nums[i];
+        }
+        return answer;

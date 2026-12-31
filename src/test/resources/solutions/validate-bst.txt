@@ -1,0 +1,16 @@
+        Deque<TreeNode> stack = new ArrayDeque<>();
+        TreeNode node = root;
+        Integer previous = null;
+        while (node != null || !stack.isEmpty()) {
+            while (node != null) {
+                stack.push(node);
+                node = node.left;
+            }
+            node = stack.pop();
+            if (previous != null && node.val <= previous) {
+                return false;
+            }
+            previous = node.val;
+            node = node.right;
+        }
+        return true;

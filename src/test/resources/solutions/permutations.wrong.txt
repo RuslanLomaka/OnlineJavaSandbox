@@ -1,0 +1,10 @@
+        // Wrong on purpose: only the n rotations, not all n! orderings.
+        List<List<Integer>> result = new ArrayList<>();
+        for (int shift = 0; shift < Math.max(1, nums.length); shift++) {
+            List<Integer> rotation = new ArrayList<>();
+            for (int i = 0; i < nums.length; i++) {
+                rotation.add(nums[(i + shift) % nums.length]);
+            }
+            result.add(rotation);
+        }
+        return result;

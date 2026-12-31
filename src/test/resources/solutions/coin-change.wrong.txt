@@ -1,0 +1,10 @@
+        // Wrong on purpose: always takes the largest coin that fits.
+        int[] sorted = coins.clone();
+        Arrays.sort(sorted);
+        int count = 0;
+        int left = amount;
+        for (int i = sorted.length - 1; i >= 0; i--) {
+            count += left / sorted[i];
+            left %= sorted[i];
+        }
+        return left == 0 ? count : -1;

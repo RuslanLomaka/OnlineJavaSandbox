@@ -1,0 +1,12 @@
+        // Wrong on purpose: returns lo, which ends one past the answer.
+        long lo = 0;
+        long hi = x;
+        while (lo <= hi) {
+            long mid = (lo + hi) / 2;
+            if (mid * mid <= x) {
+                lo = mid + 1;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        return (int) lo;

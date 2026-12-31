@@ -25,7 +25,8 @@ import org.junit.jupiter.params.provider.MethodSource;
  * ({@code {slug}.txt} and {@code {slug}.wrong.txt}; plain text, since they are
  * method bodies rather than compilable Java files); adding a problem without
  * them fails this test on purpose. Each harness runs in a separate JVM because
- * harnesses call {@code System.exit(1)} on failure.
+ * harnesses call {@code System.exit(1)} on failure, and is killed after 60
+ * seconds so a solution that never ends fails the test instead of hanging it.
  */
 class HarnessVerificationTest {
 
@@ -80,17 +81,23 @@ class HarnessVerificationTest {
         .as("Harness for %s%s does not compile:%n%s", slug, variant, compilerOutput)
         .isZero();
 
+    // Output goes to a file rather than a pipe, so a harness that never ends
+    // (an endless loop in a solution) times out here instead of blocking a
+    // read forever.
     final Path java = Path.of(System.getProperty("java.home"), "bin", "java");
+    final Path outputFile = workDir.resolve("output.txt");
     final Process process = new ProcessBuilder(
         java.toString(), "-Dfile.encoding=UTF-8", "-cp", workDir.toString(), "Main")
         .redirectErrorStream(true)
+        .redirectOutput(outputFile.toFile())
         .start();
-    final byte[] output;
-    try (InputStream in = process.getInputStream()) {
-      output = in.readAllBytes();
+    final boolean finished = process.waitFor(60, TimeUnit.SECONDS);
+    if (!finished) {
+      process.destroyForcibly().waitFor();
     }
-    assertThat(process.waitFor(60, TimeUnit.SECONDS)).as("harness timed out").isTrue();
-    return new Result(process.exitValue(), new String(output, StandardCharsets.UTF_8));
+    final String output = Files.readString(outputFile, StandardCharsets.UTF_8);
+    assertThat(finished).as("Harness for %s%s timed out:%n%s", slug, variant, output).isTrue();
+    return new Result(process.exitValue(), output);
   }
 
   private static String readSolution(final String fileName) throws IOException {

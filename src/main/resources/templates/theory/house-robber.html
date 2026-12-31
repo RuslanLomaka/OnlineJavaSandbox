@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: House Robber</title></head>
+<body>
+<!--
+    Theory tab for the House Robber problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "house-robber" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        For the last house there are only two options: skip it, and the best is whatever was best for the houses before it; or rob it, and you get its money plus the best for the houses before its neighbour. Take the larger. Working left to right, each answer needs only the previous two.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="house-robber" data-viz-title="Best total house by house"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>best</mi><mo stretchy="false">(</mo><mi>i</mi><mo stretchy="false">)</mo><mo>=</mo><mi>max</mi><mo stretchy="false">(</mo><mi>best</mi><mo stretchy="false">(</mo><mi>i</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo>,</mo><mspace width="0.6em"></mspace><mi>best</mi><mo stretchy="false">(</mo><mi>i</mi><mo>−</mo><mn>2</mn><mo stretchy="false">)</mo><mo>+</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false">)</mo></mrow></math>
+        <p>with best(−1) = best(−2) = 0. The answer is best(n − 1).</p>
+    </div>
+    <p>Robbing every other house is a tempting shortcut, but the best plan can skip two houses in a row: for [2, 1, 1, 2] it robs both ends for 4, while either alternating plan gets only 3.</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math>.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math>.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Even houses versus odd houses</strong>: misses plans that skip two houses.</li>
+            <li><strong>Greedy on the largest house</strong>: taking the biggest value can block two good neighbours.</li>
+            <li><strong>Plain recursion</strong>: exponential without remembering answers.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

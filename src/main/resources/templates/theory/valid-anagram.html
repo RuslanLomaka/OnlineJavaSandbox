@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Valid Anagram</title></head>
+<body>
+<!--
+    Theory tab for the Valid Anagram problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "valid-anagram" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Two strings are anagrams exactly when every letter occurs the same number of times in both. So count: +1 for each letter of s, −1 for each letter of t. If every count ends at zero, the letters match one for one.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="valid-anagram" data-viz-title="Counting letters of &quot;anagram&quot; and &quot;nagaram&quot;"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>s</mi><mo>~</mo><mi>t</mi><mspace width="0.6em"></mspace><mo>⟺</mo><mspace width="0.6em"></mspace><mo>∀</mo><mi>c</mi><mo>:</mo><msub><mi>count</mi><mi>s</mi></msub><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>count</mi><mi>t</mi></msub><mo stretchy="false">(</mo><mi>c</mi><mo stretchy="false">)</mo></mrow></math>
+        <p>Equal counts for every letter also forces equal lengths, but checking the lengths first is a cheap early exit.</p>
+    </div>
+    <p>With only 26 possible letters, the counts fit in a fixed int[26], so the extra space does not grow with the input. Sorting both strings and comparing also works, but costs O(n log n).</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math>.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math>: 26 counters.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Comparing sets of letters</strong>: "aab" and "abb" have the same set but different counts.</li>
+            <li><strong>Skipping the length check</strong> when counting only s's letters in t.</li>
+            <li><strong>Using a char as an index directly</strong>: subtract 'a' first.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

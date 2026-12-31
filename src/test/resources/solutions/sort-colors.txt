@@ -1,0 +1,17 @@
+        int low = 0;
+        int mid = 0;
+        int high = colors.length - 1;
+        while (mid <= high) {
+            if (colors[mid] == 0) {
+                colors[mid] = colors[low];
+                colors[low] = 0;
+                low++;
+                mid++;
+            } else if (colors[mid] == 1) {
+                mid++;
+            } else {
+                colors[mid] = colors[high];
+                colors[high] = 2;
+                high--;
+            }
+        }

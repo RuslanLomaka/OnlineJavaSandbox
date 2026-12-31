@@ -1,0 +1,26 @@
+        List<List<Integer>> next = new ArrayList<>();
+        for (int i = 0; i < numCourses; i++) {
+            next.add(new ArrayList<>());
+        }
+        int[] inDegree = new int[numCourses];
+        for (int[] pair : prerequisites) {
+            next.get(pair[1]).add(pair[0]);
+            inDegree[pair[0]]++;
+        }
+        Deque<Integer> ready = new ArrayDeque<>();
+        for (int i = 0; i < numCourses; i++) {
+            if (inDegree[i] == 0) {
+                ready.add(i);
+            }
+        }
+        int taken = 0;
+        while (!ready.isEmpty()) {
+            int course = ready.poll();
+            taken++;
+            for (int after : next.get(course)) {
+                if (--inDegree[after] == 0) {
+                    ready.add(after);
+                }
+            }
+        }
+        return taken == numCourses;

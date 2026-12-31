@@ -1,0 +1,11 @@
+        // Wrong on purpose: highest minus lowest ignores which day comes first.
+        if (prices.length == 0) {
+            return 0;
+        }
+        int lowest = Integer.MAX_VALUE;
+        int highest = Integer.MIN_VALUE;
+        for (int price : prices) {
+            lowest = Math.min(lowest, price);
+            highest = Math.max(highest, price);
+        }
+        return highest - lowest;

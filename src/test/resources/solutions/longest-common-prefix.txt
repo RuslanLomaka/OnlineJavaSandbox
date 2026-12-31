@@ -1,0 +1,13 @@
+        if (words.length == 0) {
+            return "";
+        }
+        String first = words[0];
+        for (int i = 0; i < first.length(); i++) {
+            char c = first.charAt(i);
+            for (String word : words) {
+                if (i >= word.length() || word.charAt(i) != c) {
+                    return first.substring(0, i);
+                }
+            }
+        }
+        return first;

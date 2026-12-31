@@ -1,0 +1,10 @@
+        // Wrong on purpose: swapping zeros with the last value scrambles the order.
+        int end = nums.length - 1;
+        for (int i = 0; i < end; i++) {
+            if (nums[i] == 0) {
+                nums[i] = nums[end];
+                nums[end] = 0;
+                end--;
+                i--;
+            }
+        }

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Validate Binary Search Tree</title></head>
+<body>
+<!--
+    Theory tab for the Validate Binary Search Tree problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "validate-bst" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Checking each node against its children is not enough: a value deep in the right subtree must still be larger than the root. The neat way out is in-order traversal (left subtree, node, right subtree). For a binary search tree it lists the values in sorted order, so the tree is valid exactly when every value is larger than the one before it.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="validate-bst" data-viz-title="In-order walk of a valid tree"></div>
+    <div class="viz" data-viz="validate-bst" data-viz-title="In-order walk catching a bad value" data-viz-input='{"tree": [5, 3, 8, 1, 6]}'></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>BST</mi><mspace width="0.6em"></mspace><mo>⟺</mo><mspace width="0.6em"></mspace><msub><mi>v</mi><mn>1</mn></msub><mo>&lt;</mo><msub><mi>v</mi><mn>2</mn></msub><mo>&lt;</mo><mo>…</mo><mo>&lt;</mo><msub><mi>v</mi><mi>n</mi></msub></mrow></math>
+        <p>where v<sub>1</sub>, …, v<sub>n</sub> are the values in in-order.</p>
+    </div>
+    <p>Why: in-order visits the whole left subtree before a node and the whole right subtree after it. If the sequence is strictly increasing, everything on the left is smaller and everything on the right is larger, at every node.</p>
+    <p>The alternative is to pass down a range (low, high) that each subtree must stay inside. Starting with int bounds fails on Integer.MIN_VALUE and Integer.MAX_VALUE themselves; use long or null for "no bound".</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math>.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo></math> for the stack, h = height.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Only comparing with the children</strong>: [5, 4, 6, null, null, 3, 7] passes that check, but 3 is in 5's right subtree.</li>
+            <li><strong>Allowing equal values</strong>: use ≤ when comparing with the previous value.</li>
+            <li><strong>int sentinels</strong>: a bound of Integer.MAX_VALUE wrongly rejects a node whose value is Integer.MAX_VALUE.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

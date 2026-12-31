@@ -1,0 +1,16 @@
+        Set<Integer> values = new HashSet<>();
+        for (int value : nums) {
+            values.add(value);
+        }
+        int best = 0;
+        for (int start : values) {
+            if (values.contains(start - 1)) {
+                continue;
+            }
+            int length = 1;
+            while (values.contains(start + length)) {
+                length++;
+            }
+            best = Math.max(best, length);
+        }
+        return best;

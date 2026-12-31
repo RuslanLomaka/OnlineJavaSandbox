@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Contains Duplicate</title></head>
+<body>
+<!--
+    Theory tab for the Contains Duplicate problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "contains-duplicate" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Remember every value you have seen in a hash set. Before storing a new value, ask the set whether it is already there; one expected O(1) lookup replaces a scan of everything before it.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="contains-duplicate" data-viz-title="Contains Duplicate with a hash set"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>duplicate</mi><mi>exists</mi><mspace width="0.6em"></mspace><mo>⟺</mo><mspace width="0.6em"></mspace><mo>|</mo><mi>set</mi><mo stretchy="false">(</mo><mi>a</mi><mo stretchy="false">)</mo><mo>|</mo><mo>&lt;</mo><mi>n</mi></mrow></math>
+        <p>The set of distinct values is smaller than n exactly when some value repeats.</p>
+    </div>
+    <h3>Brute force versus hashing</h3>
+    <div class="theory-math">
+        <math display="block"><mrow><mfrac><mrow><mi>n</mi><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></mfrac><mtext>&#160;pairs&#160;</mtext><mo>∈</mo><math><mi>O</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false">)</mo></math></mrow></math>
+        <p>Checking every pair works but grows quadratically. Sorting first and comparing neighbours is O(n log n). A hash set does one pass of expected O(1) lookups.</p>
+    </div>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math> expected.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math> for the set.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Only comparing neighbours</strong>: works only if the array is sorted.</li>
+            <li><strong>Adding before checking</strong>: then every value finds itself.</li>
+            <li><strong>Nested loops starting j at i</strong>: an element is compared with itself.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

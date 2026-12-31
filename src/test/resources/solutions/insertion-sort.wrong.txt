@@ -1,0 +1,10 @@
+        // Wrong on purpose: the inner loop stops before index 0.
+        for (int i = 1; i < numbers.length; i++) {
+            int value = numbers[i];
+            int j = i - 1;
+            while (j > 0 && numbers[j] > value) {
+                numbers[j + 1] = numbers[j];
+                j--;
+            }
+            numbers[j + 1] = value;
+        }

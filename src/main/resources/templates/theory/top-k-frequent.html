@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Top K Frequent Elements</title></head>
+<body>
+<!--
+    Theory tab for the Top K Frequent Elements problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "top-k-frequent" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        First count how often each value appears. Then you need the k largest counts. Sorting all distinct values works, but a min-heap that never holds more than k entries is cheaper: whenever it overflows, throw out the least frequent value. What survives is the top k.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="top-k-frequent" data-viz-title="Counting, then a heap of size 2"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>cost</mi><mo>=</mo><mi>n</mi><mo>+</mo><mi>d</mi><mo>·</mo><mi>log</mi><mi>k</mi></mrow></math>
+        <p>n to count, then d distinct values each pass through a heap of size at most k. That is better than sorting's d log d when k is small.</p>
+    </div>
+    <p><strong>Bucket sort</strong> does even better: a count is between 1 and n, so put each value in bucket[count] and read the buckets from the top until you have k values, which is O(n).</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mi>log</mi><mi>k</mi><mo stretchy="false">)</mo></math>.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math> for the counts.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Returning the largest values</strong> instead of the most frequent.</li>
+            <li><strong>A max-heap of everything</strong>: works, but costs O(d log d).</li>
+            <li><strong>Duplicates in the result</strong>: iterate over distinct values (the map's keys), not over nums.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

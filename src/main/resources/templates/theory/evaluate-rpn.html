@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Evaluate Reverse Polish Notation</title></head>
+<body>
+<!--
+    Theory tab for the Evaluate Reverse Polish Notation problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "evaluate-rpn" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        In postfix notation an operator always applies to the two most recent values, which is exactly what a stack gives you. Numbers go on the stack; an operator takes the top two off, combines them, and puts the result back. No parentheses or precedence rules are needed.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="evaluate-rpn" data-viz-title="Evaluating 2 1 + 3 *"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>a</mi><mtext>&#160;&#160;</mtext><mi>b</mi><mtext>&#160;&#160;</mtext><mi>op</mi><mspace width="0.6em"></mspace><mo>↦</mo><mspace width="0.6em"></mspace><mi>a</mi><mi>op</mi><mi>b</mi></mrow></math>
+        <p>The operand pushed first is the left one, so it is popped second.</p>
+    </div>
+    <p>Infix ( 2 + 1 ) × 3 becomes postfix 2 1 + 3 ×. Every valid postfix expression with n numbers has n − 1 operators, and the stack ends with exactly one value: the answer.</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math>: each token is pushed or popped once.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math> for the stack.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Swapping the operands</strong>: "5 3 -" must be 5 − 3, not 3 − 5.</li>
+            <li><strong>Treating "-11" as an operator</strong>: an operator is a single character.</li>
+            <li><strong>Rounding division down</strong>: Java's / already truncates toward zero, so −7 / 2 is −3.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

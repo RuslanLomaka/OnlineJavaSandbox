@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Shortest Path in a Grid</title></head>
+<body>
+<!--
+    Theory tab for the Shortest Path in a Grid problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "shortest-path-in-grid" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        In a grid where every step costs the same, breadth-first search finds shortest paths. It explores all cells 1 step away, then all cells 2 steps away, and so on, like a ripple spreading from the start. The first time the ripple touches a cell, it has arrived by a shortest route.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="shortest-path-in-grid" data-viz-title="Breadth-first search spreading from the start"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>dist</mi><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo><mo>=</mo><mi>dist</mi><mo stretchy="false">(</mo><mi>u</mi><mo stretchy="false">)</mo><mo>+</mo><mn>1</mn></mrow></math>
+        <p>where u is the cell that first discovered v. The queue always holds cells at distance d followed by cells at distance d + 1, never further apart.</p>
+    </div>
+    <p>Because cells leave the queue in order of distance, a cell can never be reached more cheaply later. Each cell is queued at most once and checks 4 neighbours, so the search costs O(R · C). Depth-first search also visits every reachable cell, but the first path it finds is not necessarily the shortest.</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>R</mi><mo>·</mo><mi>C</mi><mo stretchy="false">)</mo></math>.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>R</mi><mo>·</mo><mi>C</mi><mo stretchy="false">)</mo></math> for distances and the queue.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Using depth-first search</strong>: it finds <em>a</em> path, not the shortest one.</li>
+            <li><strong>Marking cells when you take them out of the queue</strong>: a cell can be queued many times. Mark it when you add it.</li>
+            <li><strong>Forgetting the walls at the corners</strong>: a wall at the start or target means -1.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

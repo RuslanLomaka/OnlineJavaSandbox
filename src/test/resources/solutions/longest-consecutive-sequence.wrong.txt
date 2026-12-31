@@ -1,0 +1,13 @@
+        // Wrong on purpose: a duplicate resets the run instead of being skipped.
+        if (nums.length == 0) {
+            return 0;
+        }
+        int[] sorted = nums.clone();
+        Arrays.sort(sorted);
+        int best = 1;
+        int run = 1;
+        for (int i = 1; i < sorted.length; i++) {
+            run = sorted[i] == sorted[i - 1] + 1 ? run + 1 : 1;
+            best = Math.max(best, run);
+        }
+        return best;

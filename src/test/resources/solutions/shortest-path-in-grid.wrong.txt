@@ -1,0 +1,7 @@
+        // Wrong on purpose: assumes there is always a straight path around the walls.
+        int rows = grid.length;
+        int cols = grid[0].length;
+        if (grid[0][0] == 1 || grid[rows - 1][cols - 1] == 1) {
+            return -1;
+        }
+        return rows + cols - 2;

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Find First and Last Position of Element</title></head>
+<body>
+<!--
+    Theory tab for the Find First and Last Position of Element problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "first-and-last-position" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        A normal binary search stops at <em>some</em> copy of target. To find the first copy, don't stop: record the index and keep searching to the left. A second search that keeps going right finds the last copy. Each search stays O(log n), however many copies there are.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="first-and-last-position" data-viz-title="First and last 8 in [5, 7, 7, 8, 8, 10]"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>first</mi><mo>=</mo><mi>min</mi><mo>{</mo><mi>i</mi><mo>:</mo><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mi>t</mi><mo>}</mo><mo>,</mo><mspace width="0.6em"></mspace><mi>last</mi><mo>=</mo><mi>max</mi><mo>{</mo><mi>i</mi><mo>:</mo><msub><mi>a</mi><mi>i</mi></msub><mo>=</mo><mi>t</mi><mo>}</mo></mrow></math>
+    </div>
+    <p>Finding one copy and then walking outwards is O(log n + r), where r is the length of the run: for an array of a million equal values that is a million steps. Two full binary searches cost 2 · ⌈log₂ n⌉ steps whatever r is.</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>log</mi><mi>n</mi><mo stretchy="false">)</mo></math>.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math>.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Stopping at the first match</strong>: it is usually somewhere in the middle of the run.</li>
+            <li><strong>Expanding linearly from a match</strong>: O(n) when the run is long.</li>
+            <li><strong>Searching only once</strong>: first and last need different tie-breaking.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

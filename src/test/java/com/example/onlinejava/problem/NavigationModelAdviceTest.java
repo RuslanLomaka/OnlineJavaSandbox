@@ -31,7 +31,7 @@ class NavigationModelAdviceTest {
     assertThat(algorithms.topics()).extracting(NavigationModelAdvice.NavTopic::title)
         .startsWith("Sorting", "Searching");
     assertThat(algorithms.topics().get(0).path()).isEqualTo("/problems/sorting");
-    assertThat(algorithms.topics().get(0).problemCount()).isEqualTo(1);
+    assertThat(algorithms.topics().get(0).problemCount()).isEqualTo(4);
   }
 
   @Test

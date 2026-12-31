@@ -1,0 +1,8 @@
+        // Wrong on purpose: extends the longest existing run by k instead of sliding a window.
+        int best = 0;
+        int run = 0;
+        for (int i = 0; i < s.length(); i++) {
+            run = i > 0 && s.charAt(i) == s.charAt(i - 1) ? run + 1 : 1;
+            best = Math.max(best, run);
+        }
+        return Math.min(s.length(), best + k);

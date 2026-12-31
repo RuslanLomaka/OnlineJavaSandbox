@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Group Anagrams</title></head>
+<body>
+<!--
+    Theory tab for the Group Anagrams problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "group-anagrams" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Anagrams look different but share a <em>canonical form</em>: sort a word's letters and every anagram turns into the same string. Use that string as a hash map key, and each map entry collects one group.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="group-anagrams" data-viz-title="Grouping by sorted letters"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>w</mi><mo>~</mo><mi>v</mi><mspace width="0.6em"></mspace><mo>⟺</mo><mspace width="0.6em"></mspace><mi>sort</mi><mo stretchy="false">(</mo><mi>w</mi><mo stretchy="false">)</mo><mo>=</mo><mi>sort</mi><mo stretchy="false">(</mo><mi>v</mi><mo stretchy="false">)</mo></mrow></math>
+        <p>"Is an anagram of" is an equivalence relation (reflexive, symmetric, transitive), so it splits the words into disjoint groups, one per key.</p>
+    </div>
+    <p>Sorting a word of length k costs O(k log k). A key made of the 26 letter counts (like "1#0#2#…") costs O(k) instead, which matters only for long words.</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo>·</mo><mi>k</mi><mi>log</mi><mi>k</mi><mo stretchy="false">)</mo></math>, k = word length.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo>·</mo><mi>k</mi><mo stretchy="false">)</mo></math> for the map.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>A key of distinct letters</strong>: "aab" and "abb" both become "ab".</li>
+            <li><strong>Comparing every pair of words</strong>: <math><mi>O</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false">)</mo></math> comparisons.</li>
+            <li><strong>Dropping repeated words</strong>: a Set of words loses duplicates.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

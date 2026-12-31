@@ -1,0 +1,11 @@
+        int[][] sorted = intervals.clone();
+        Arrays.sort(sorted, Comparator.comparingInt(interval -> interval[1]));
+        int kept = 0;
+        long lastEnd = Long.MIN_VALUE;
+        for (int[] interval : sorted) {
+            if (interval[0] >= lastEnd) {
+                kept++;
+                lastEnd = interval[1];
+            }
+        }
+        return sorted.length - kept;

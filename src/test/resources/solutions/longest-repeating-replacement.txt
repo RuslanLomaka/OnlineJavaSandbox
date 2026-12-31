@@ -1,0 +1,13 @@
+        int[] counts = new int[26];
+        int left = 0;
+        int maxCount = 0;
+        int best = 0;
+        for (int right = 0; right < s.length(); right++) {
+            maxCount = Math.max(maxCount, ++counts[s.charAt(right) - 'A']);
+            while (right - left + 1 - maxCount > k) {
+                counts[s.charAt(left) - 'A']--;
+                left++;
+            }
+            best = Math.max(best, right - left + 1);
+        }
+        return best;

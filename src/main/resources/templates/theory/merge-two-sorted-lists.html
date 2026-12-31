@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Merge Two Sorted Lists</title></head>
+<body>
+<!--
+    Theory tab for the Merge Two Sorted Lists problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "merge-two-sorted-lists" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Both lists are already sorted, so the smallest remaining value is always at the front of one of them. Compare the two fronts, move the smaller node onto the result, and repeat. When one list runs out, the rest of the other is already in order.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="merge-two-sorted-lists" data-viz-title="Merging 1 → 2 → 4 with 1 → 3 → 4"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>comparisons</mi><mo>≤</mo><mi>m</mi><mo>+</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow></math>
+        <p>Every comparison places one node, and the last node never needs a comparison.</p>
+    </div>
+    <p>A dummy head node saves a special case: the result always has a node to attach to, and the real head is dummy.next at the end. Using ≤ when the fronts are equal takes from the first list first, which keeps equal values in their original order (a <em>stable</em> merge).</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>m</mi><mo>+</mo><mi>n</mi><mo stretchy="false">)</mo></math>.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math>: nodes are re-linked, not copied.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Appending one list to the other</strong>: the result is not sorted.</li>
+            <li><strong>Forgetting the leftover</strong>: when one list ends, attach the rest of the other.</li>
+            <li><strong>Creating new nodes</strong>: works, but the task is to re-link the existing ones.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

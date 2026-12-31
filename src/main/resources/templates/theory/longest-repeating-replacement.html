@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Longest Repeating Character Replacement</title></head>
+<body>
+<!--
+    Theory tab for the Longest Repeating Character Replacement problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "longest-repeating-replacement" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Inside a window, the cheapest way to make every letter the same is to keep the most common letter and change all the others. So a window works when the number of "other" letters is at most k. Slide a window right; whenever it needs more than k changes, move its left edge in.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="longest-repeating-replacement" data-viz-title="Sliding window on &quot;AABABBA&quot; with k = 1"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>valid</mi><mi>window</mi><mspace width="0.6em"></mspace><mo>⟺</mo><mspace width="0.6em"></mspace><mo stretchy="false">(</mo><mi>r</mi><mo>−</mo><mi>l</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>−</mo><mi>maxCount</mi><mo>≤</mo><mi>k</mi></mrow></math>
+    </div>
+    <p>maxCount is the count of the most frequent letter in the window. A neat detail: it never needs to go <em>down</em> when the window shrinks. The answer only improves when a window with a higher maxCount appears, so an outdated, too-high maxCount can only keep the window from shrinking, never produce a wrong answer.</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math>.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math>: 26 counters.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Extending the longest run by k</strong>: the changes can join two runs, as in "AABABBA".</li>
+            <li><strong>Recounting the window each step</strong>: works, but adds a factor of 26 or n.</li>
+            <li><strong>Changing more than k letters</strong>: the window must satisfy length − maxCount ≤ k.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

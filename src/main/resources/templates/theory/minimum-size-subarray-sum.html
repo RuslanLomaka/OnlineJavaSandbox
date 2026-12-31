@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Minimum Size Subarray Sum</title></head>
+<body>
+<!--
+    Theory tab for the Minimum Size Subarray Sum problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "minimum-size-subarray-sum" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        With only positive values, a window's sum grows when its right edge moves and shrinks when its left edge moves. So grow until the sum reaches target, then shrink from the left as long as it still does. Each shrink step tries a shorter answer.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="minimum-size-subarray-sum" data-viz-title="Grow right, shrink left"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn><mspace width="0.6em"></mspace><mo>⟹</mo><mspace width="0.6em"></mspace><mi>sum</mi><mo stretchy="false">(</mo><mi>l</mi><mo>.</mo><mo>.</mo><mi>r</mi><mo stretchy="false">)</mo><mi>increases</mi><mi>in</mi><mi>r</mi><mi>and</mi><mi>decreases</mi><mi>in</mi><mi>l</mi></mrow></math>
+    </div>
+    <p>That monotonicity is what makes it safe never to move a pointer backwards. Each index joins the window once and leaves it at most once, so the nested loops still do O(n) work in total. With negative values the argument breaks, and you would need prefix sums instead.</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math>.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math>.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Only checking windows from index 0</strong>: the best window can start anywhere.</li>
+            <li><strong>Shrinking with if instead of while</strong>: the window may still be long enough after one step.</li>
+            <li><strong>Returning Integer.MAX_VALUE</strong> when nothing reaches target: return 0.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

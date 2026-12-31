@@ -26,7 +26,7 @@ It's deliberately unfinished and honest about it — see [Current limitations](#
 
 - Sign in with GitHub (OAuth2); a database user is created on first login and refreshed on every later one.
 - Write, format, and run Java in the browser, then see automatic pass/fail test results in a terminal-style, colour-coded console.
-- Solve structured Java problems grouped into two navbar menus: **Data Structures** (Arrays, Strings, Hash Maps & Sets, Stacks & Queues, Linked Lists, Trees, Graphs, Heaps) and **Algorithms** (Sorting, Searching, Two Pointers, Sliding Window, Recursion & Backtracking, Dynamic Programming, Greedy). Thirteen problems are live today, one or more per topic, each with a **Theory** tab that explains the idea and the math and steps through an animation of the algorithm.
+- Solve structured Java problems grouped into two navbar menus: **Data Structures** (Arrays, Strings, Hash Maps & Sets, Stacks & Queues, Linked Lists, Trees, Graphs, Heaps) and **Algorithms** (Sorting, Searching, Two Pointers, Sliding Window, Recursion & Backtracking, Dynamic Programming, Greedy). Fifty-eight problems are live today, three or four per topic, each with a **Theory** tab that explains the idea and the math and steps through an animation of the algorithm.
 - Find any problem or topic from the navbar search (Ctrl/Cmd+K or `/`), and move between problems with previous/next links. The problem page is a split workspace with a draggable divider; on phones a bottom tab bar switches between problem, theory, code and results.
 - Discuss each problem with other users: threaded replies, Markdown with copyable syntax-highlighted code blocks, emoji, six fixed reactions, and pasted or dropped screenshots.
 
@@ -200,6 +200,7 @@ Every problem goes through one generic, data-driven path:
 - Each problem is a small Java class (e.g. `BubbleSortProblem`) implementing `ProblemDefinition`, tagged with a `Topic`, and registered in `ProblemRegistry`.
 - Problem URLs are `/problems/{topic}/{slug}` (e.g. `/problems/sorting/bubble-sort`), rendered by one template (`problem.html`) and one script (`problem.js`). Older category URLs redirect permanently.
 - The full test harness (imports, student code, hidden tests) is assembled **server-side** (`ProblemDefinition.buildTestSource`); only the student's method body is ever sent to the browser, so hidden tests stay hidden.
+- Most problems describe their hidden tests as a method signature plus test cases (pairs of Java expressions, expected and actual), and `HarnessSource` turns that into the `Main.java` harness, with shared helpers for linked lists, trees, order-insensitive results and banning built-in sorts. A few of the oldest problems still have hand-written harnesses.
 - `HarnessVerificationTest` compiles and runs every harness with a known-correct and a known-wrong reference solution (`src/test/resources/solutions/`), so a broken harness fails the build.
 - Every problem also has a Theory tab: a Thymeleaf fragment (`templates/theory/{slug}.html`) with the explanation and MathML, and a step-through animation produced by a pure JavaScript tracer (`static/js/theory/tracers.js`) that runs the real algorithm. Tests fail if a problem is missing either.
 

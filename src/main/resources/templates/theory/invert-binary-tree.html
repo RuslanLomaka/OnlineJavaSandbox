@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Invert Binary Tree</title></head>
+<body>
+<!--
+    Theory tab for the Invert Binary Tree problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "invert-binary-tree" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        A mirror image of a tree is the mirror image of its right subtree on the left and of its left subtree on the right. So swap the two children and do the same to each of them: the definition is already a recursive algorithm.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="invert-binary-tree" data-viz-title="Mirroring [4, 2, 7, 1, 3, 6, 9]"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>mirror</mi><mo stretchy="false">(</mo><mi>T</mi><mo stretchy="false">)</mo><mo>=</mo><mi>node</mi><mo stretchy="false">(</mo><mi>v</mi><mo>,</mo><mspace width="0.6em"></mspace><mi>mirror</mi><mo stretchy="false">(</mo><mi>R</mi><mo stretchy="false">)</mo><mo>,</mo><mspace width="0.6em"></mspace><mi>mirror</mi><mo stretchy="false">(</mo><mi>L</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math>
+        <p>Here T has value v, left subtree L and right subtree R; the mirror of an empty tree is empty.</p>
+    </div>
+    <p>Every node is visited once and does a constant amount of work. The recursion goes as deep as the tree is tall, h, which is log₂ n for a balanced tree and n for a chain. Using a queue (breadth-first) instead of recursion works just as well, because the order of swaps doesn't matter.</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math>.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo></math> for the recursion, h = height.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Only swapping the root's children</strong>: the subtrees must be mirrored too.</li>
+            <li><strong>Overwriting before saving</strong>: <code>root.left = invert(root.right); root.right = invert(root.left)</code> uses the new left. Save the old one first.</li>
+            <li><strong>Forgetting null</strong>: an empty subtree is the base case.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

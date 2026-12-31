@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Last Stone Weight</title></head>
+<body>
+<!--
+    Theory tab for the Last Stone Weight problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "last-stone-weight" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Every turn needs the two heaviest stones, and the leftover piece can be any weight. Re-sorting after each smash would be slow. A max-heap hands you the heaviest stone in O(log n) and takes the leftover back in O(log n).
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="last-stone-weight" data-viz-title="Smashing stones with a max-heap"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>x</mi><mo>≤</mo><mi>y</mi><mspace width="0.6em"></mspace><mo>↦</mo><mspace width="0.6em"></mspace><mi>y</mi><mo>−</mo><mi>x</mi><mspace width="0.6em"></mspace><mo stretchy="false">(</mo><mi>dropped</mi><mi>if</mi><mn>0</mn><mo stretchy="false">)</mo></mrow></math>
+        <p>Each smash removes at least one stone, so there are at most n − 1 turns.</p>
+    </div>
+    <p>A binary heap stores the stones in an array arranged as a tree in which every parent is at least as heavy as its children, so the heaviest is always at the root. Each turn does two polls and at most one offer, each O(log n), for O(n log n) in total.</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mi>log</mi><mi>n</mi><mo stretchy="false">)</mo></math>.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math> for the heap.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Sorting once</strong>: the leftover can be lighter than other stones, so the order changes after every smash.</li>
+            <li><strong>A min-heap by mistake</strong>: Java's PriorityQueue is a min-heap unless you pass Collections.reverseOrder().</li>
+            <li><strong>Adding back a 0</strong>: equal stones both disappear.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

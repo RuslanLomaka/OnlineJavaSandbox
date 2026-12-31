@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Remove Nth Node From End of List</title></head>
+<body>
+<!--
+    Theory tab for the Remove Nth Node From End of List problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "remove-nth-from-end" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        You cannot count backwards in a singly linked list, but you can keep a fixed gap. Let <em>fast</em> walk n nodes ahead, then move both pointers together. When fast reaches the last node, <em>slow</em> is exactly one node before the one to remove. A dummy node in front of the head makes removing the head work the same way.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="remove-nth-from-end" data-viz-title="Removing the 2nd node from the end"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>fast</mi><mo>−</mo><mi>slow</mi><mo>=</mo><mi>n</mi><mspace width="0.6em"></mspace><mo>⟹</mo><mspace width="0.6em"></mspace><mi>fast</mi><mo>=</mo><mi>L</mi><mo>⟹</mo><mi>slow</mi><mo>=</mo><mi>L</mi><mo>−</mo><mi>n</mi></mrow></math>
+        <p>Counting the dummy as position 0, the last node is at position L. Slow stops at position L − n, right before the target at L − n + 1.</p>
+    </div>
+    <p>The gap never changes because both pointers advance together, so one pass is enough. Re-linking slow.next skips the target; Java's garbage collector frees it.</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>L</mi><mo stretchy="false">)</mo></math>: one pass.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math>.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Removing the head</strong>: without a dummy node there is no node before it to re-link.</li>
+            <li><strong>Off by one in the gap</strong>: slow must stop <em>before</em> the target, not on it.</li>
+            <li><strong>Returning head instead of dummy.next</strong>: wrong when the head was removed.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>
