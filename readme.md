@@ -13,7 +13,7 @@ Most "write code in the browser" projects stop at a `<textarea>` and an `eval`. 
 That single problem — safe arbitrary code execution — touches almost every discipline in backend engineering, which is exactly why it was chosen as the spine of this project:
 
 - **Untrusted execution.** Submitted code runs inside disposable, network-isolated Docker containers with dropped capabilities, resource limits, and automatic cleanup, invoked over a real message-queue request/reply hop (RabbitMQ), not a direct method call.
-- **Real infrastructure, not a sandboxed demo.** This isn't a repo you `docker compose up` and forget. It's deployed 24/7 on a Raspberry Pi at home, fronted by a Cloudflare Tunnel, with GitHub Actions deploying straight to it on every merge to `master`, no staging environment, real consequences for a bad merge.
+- **Real infrastructure, not a sandboxed demo.** This isn't a repo you `docker compose up` and forget. It's deployed 24/7 on a self-hosted server, fronted by a Cloudflare Tunnel, with GitHub Actions deploying straight to it on every merge to `master`, no staging environment, real consequences for a bad merge.
 - **A full application around that core**, not just a code runner: GitHub OAuth login, a discussion forum per problem with threaded replies, Markdown, reactions and screenshot uploads, and a real in-browser code editor (Monaco) with IntelliJ-style shortcuts and Java formatting that runs entirely client-side.
 - **Defense in depth everywhere a user can touch the system**: locked-down containers for code execution, a two-layer sanitizer plus a strict CSP for user-generated Markdown, re-encoded and dimension-capped image uploads, per-user rate limiting, and CSRF protection on every state change.
 - **A real delivery pipeline**, not just `git push`: Checkstyle, a full test suite against a real Postgres container, a SonarQube Cloud quality gate, AI-assisted review from CodeRabbit on every pull request, and Renovate opening automated dependency-update PRs.
@@ -61,7 +61,7 @@ It's deliberately unfinished and honest about it — see [Current limitations](#
 - Every pull request runs Checkstyle (Google Java Style), the full JUnit/Spring MVC-slice/Testcontainers-backed test suite against a real PostgreSQL container, the Node-based JS unit test suite (editor autocomplete, formatter, console classifier — pure functions, no framework needed), and a SonarQube Cloud quality gate that blocks merging on new bugs, vulnerabilities, or security hotspots.
 - CodeRabbit posts an AI-generated review with security-focused instructions per package on every pull request.
 - Renovate opens grouped pull requests for dependency updates (Maven minor/patch bumps grouped together, GitHub Actions grouped together, other major bumps left as their own reviewable PR) — except Postgres, where major-version bumps are disabled outright rather than left for review: one was merged as a routine tag swap and crash-looped the production database, since a Postgres major bump needs `pg_upgrade` or a dump/restore first, not just an image tag change.
-- Pushes to `master` deploy automatically: GitHub Actions connects to the Raspberry Pi over Tailscale, resets it to `origin/master`, and rebuilds with `docker compose up -d --build`. There is no staging environment.
+- Pushes to `master` deploy automatically: GitHub Actions connects to the production server over Tailscale, resets it to `origin/master`, and rebuilds with `docker compose up -d --build`. There is no staging environment.
 
 ## Tech stack
 
@@ -73,7 +73,7 @@ It's deliberately unfinished and honest about it — see [Current limitations](#
 | Editor & frontend | Monaco editor (vendored), Prettier + `prettier-plugin-java` (vendored, client-side Java formatting), EasyMDE, highlight.js, DOMPurify, emoji-picker-element |
 | Content & security | commonmark-java, OWASP Java HTML Sanitizer, Bucket4j (rate limiting), Content-Security-Policy + hardening headers |
 | Testing & quality | JUnit 5, Spring MVC slice tests, Testcontainers (PostgreSQL), Node.js built-in test runner (`node --test`, for the JS formatter/console/autocomplete logic), Checkstyle (Google Java Style), SonarQube Cloud |
-| Delivery & ops | GitHub Actions, Renovate (automated dependency updates), CodeRabbit (AI pull-request review), Cloudflare Tunnel, Raspberry Pi, Tailscale (CI-to-Pi deploy access) |
+| Delivery & ops | GitHub Actions, Renovate (automated dependency updates), CodeRabbit (AI pull-request review), Cloudflare Tunnel, self-hosted server, Tailscale (CI-to-server deploy access) |
 
 ## Architecture at a glance
 
@@ -132,7 +132,7 @@ submission and attached to every log line for that request's whole journey —
 controller, queue, listener, container start/finish, and reply — via SLF4J's
 MDC. Run `docker compose logs -f app | grep <the-id>` to see one submission's
 full path end to end, which is especially useful for debugging on the
-Raspberry Pi where there's no separate log aggregation tool.
+production server, where there's no separate log aggregation tool.
 
 Runner containers currently use:
 
@@ -299,7 +299,7 @@ I am ready to explain:
 - how RabbitMQ is used as a request/reply hop for code execution, and how
   correlation-ID logging traces one request across it;
 - how the in-browser Java formatter works, and why it moved off the server;
-- how the Raspberry Pi deployment works;
+- how the production deployment works;
 - how PostgreSQL and Docker Compose are configured;
 - how the CI/CD pipeline and quality gates (Checkstyle, SonarQube Cloud, CodeRabbit, Renovate) work;
 - why the remaining problem pages still need migrating to the generic architecture.
@@ -470,7 +470,7 @@ RABBITMQ_USER=
 RABBITMQ_PASSWORD=
 ```
 
-Do not commit `.env`. Deploying to a new host (including the Raspberry Pi)
+Do not commit `.env`. Deploying to a new host (including the production server)
 means setting all of these there manually — they are never carried over by a
 `git pull`/deploy, since `.env` is gitignored on purpose.
 
@@ -505,13 +505,13 @@ log line and grep for it:
 docker compose logs -f app | grep <correlation-id>
 ```
 
-RabbitMQ's management UI is available at `http://<host>:15672` (Pi or
+RabbitMQ's management UI is available at `http://<host>:15672` (server or
 localhost) using the `RABBITMQ_USER`/`RABBITMQ_PASSWORD` from `.env` — useful
 for watching queue depth while multiple submissions run concurrently.
 
 ## CI/CD
 
-Every pull request against `master` runs Checkstyle, the full Java test suite against a real PostgreSQL service container, the Node-based JS unit tests (editor formatter, console classifier, autocomplete), and a SonarQube Cloud analysis with a quality gate that blocks merging on new bugs, vulnerabilities, or security hotspots. Pushes to `master` additionally deploy automatically: GitHub Actions connects to the Raspberry Pi over Tailscale, resets it to `origin/master`, and runs `docker compose up -d --build`. There is no staging environment — a merge to `master` goes straight to the live site.
+Every pull request against `master` runs Checkstyle, the full Java test suite against a real PostgreSQL service container, the Node-based JS unit tests (editor formatter, console classifier, autocomplete), and a SonarQube Cloud analysis with a quality gate that blocks merging on new bugs, vulnerabilities, or security hotspots. Pushes to `master` additionally deploy automatically: GitHub Actions connects to the production server over Tailscale, resets it to `origin/master`, and runs `docker compose up -d --build`. There is no staging environment — a merge to `master` goes straight to the live site.
 
 CI does not run a RabbitMQ service — verified that the test suite still passes without one reachable, since Spring AMQP retries connecting in the background rather than failing application startup. The only cost is a noisy (harmless) connection-refused stack trace in the CI test logs.
 
