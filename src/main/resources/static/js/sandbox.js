@@ -58,10 +58,17 @@ async function runCode() {
         // /sandbox/run is CSRF-exempt, so no token is needed here.
         const response = await fetch("/sandbox/run", {
             method: "POST",
-            headers: { "Content-Type": "text/plain;charset=UTF-8" },
+            headers: {
+                "Content-Type": "text/plain;charset=UTF-8",
+                // Required in production: this endpoint is CSRF-protected.
+                ...csrfHeaders()
+            },
             body: editor.getValue()
         });
-        showOutput(response.status === 401 ? SESSION_EXPIRED : await responseMessage(response));
+        // 401: the login session ran out. 403: it ran out and took the CSRF
+        // token with it (a new session gets a new token).
+        const expired = response.status === 401 || response.status === 403;
+        showOutput(expired ? SESSION_EXPIRED : await responseMessage(response));
     } catch (error) {
         showOutput("Request failed:\n" + error.message);
     } finally {

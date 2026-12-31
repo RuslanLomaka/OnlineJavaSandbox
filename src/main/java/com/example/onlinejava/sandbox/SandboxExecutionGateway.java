@@ -1,11 +1,13 @@
 package com.example.onlinejava.sandbox;
 
+import java.time.Clock;
 import java.util.UUID;
 import java.util.concurrent.Semaphore;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
 import org.springframework.amqp.AmqpException;
+import org.springframework.amqp.core.MessageProperties;
 import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Component;
 
@@ -51,8 +53,28 @@ public class SandboxExecutionGateway {
    * two cycles, not one), and no fixed timeout can cover an unbounded
    * queue.
    */
-  private static final long REPLY_TIMEOUT_MILLIS =
+  static final long REPLY_TIMEOUT_MILLIS =
       (2L * JavaRunnerService.EXECUTION_TIMEOUT_SECONDS + 10) * 1000L;
+
+  /**
+   * How long after sending a request may still start running: the reply
+   * timeout minus one full execution. A request that starts later can't
+   * finish before this gateway stops waiting, so running it would only
+   * take an execution slot from someone who is still waiting.
+   *
+   * <p>Enforced twice: as the AMQP message expiration, so RabbitMQ drops
+   * a request still in its queue, and as the {@link #START_DEADLINE_HEADER}
+   * that {@link SandboxExecutionListener} checks, because a message the
+   * listener has already prefetched no longer expires.
+   */
+  static final long START_WINDOW_MILLIS =
+      REPLY_TIMEOUT_MILLIS - JavaRunnerService.EXECUTION_TIMEOUT_SECONDS * 1000L;
+
+  /**
+   * AMQP header carrying the epoch-millisecond time after which the
+   * listener skips the request instead of running it.
+   */
+  static final String START_DEADLINE_HEADER = "x-start-deadline";
 
   /**
    * How many requests may be in flight through this gateway at once --
@@ -71,13 +93,21 @@ public class SandboxExecutionGateway {
   private final Semaphore admissionSlots = new Semaphore(MAX_IN_FLIGHT_REQUESTS);
 
   /**
+   * Source of the current time for {@link #START_DEADLINE_HEADER}; the
+   * listener reads the same {@link Clock} bean to compare against it.
+   */
+  private final Clock clock;
+
+  /**
    * Creates the gateway.
    *
    * @param rabbitTemplate the Spring-managed AMQP client used to send
    *     requests and wait for replies
+   * @param clock source of the current time for the start deadline
    */
-  public SandboxExecutionGateway(RabbitTemplate rabbitTemplate) {
+  public SandboxExecutionGateway(RabbitTemplate rabbitTemplate, Clock clock) {
     this.rabbitTemplate = rabbitTemplate;
+    this.clock = clock;
     this.rabbitTemplate.setReplyTimeout(REPLY_TIMEOUT_MILLIS);
   }
 
@@ -127,7 +157,8 @@ public class SandboxExecutionGateway {
     //     correlation ID arrives (or times out, returning null).
     // The lambda is a MessagePostProcessor: Spring builds the message,
     // hands it to us right before sending, and we stamp our id onto it
-    // as the correlation ID before it actually goes out.
+    // as the correlation ID before it actually goes out, along with the
+    // expiry and start deadline (see START_WINDOW_MILLIS).
 
     Object rawReply;
     try {
@@ -135,9 +166,10 @@ public class SandboxExecutionGateway {
           queueName,
           sourceCode,
           message -> {
-            message
-                .getMessageProperties()
-                .setCorrelationId(id);
+            final MessageProperties properties = message.getMessageProperties();
+            properties.setCorrelationId(id);
+            properties.setExpiration(String.valueOf(START_WINDOW_MILLIS));
+            properties.setHeader(START_DEADLINE_HEADER, clock.millis() + START_WINDOW_MILLIS);
             return message;
           }
       );

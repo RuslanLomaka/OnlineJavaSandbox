@@ -1,8 +1,10 @@
 package com.example.onlinejava.discussion;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -40,5 +42,29 @@ public interface PostReactionRepository extends JpaRepository<PostReaction, Post
   List<ReactionCount> summarize(
       @Param("postIds") Collection<Long> postIds,
       @Param("viewerId") long viewerId
+  );
+
+  /**
+   * Adds a reaction unless it already exists, in one statement. A check
+   * followed by a save would let two concurrent requests (a double-click)
+   * both pass the check, and the second insert would then break the
+   * primary key and surface as a 500.
+   *
+   * @param postId post id
+   * @param userId user id
+   * @param reaction reaction name, as stored ({@link Reaction#name()})
+   * @param createdAt when the reaction was added
+   */
+  @Modifying
+  @Query(value = """
+      insert into post_reaction (post_id, user_id, reaction, created_at)
+      values (:postId, :userId, :reaction, :createdAt)
+      on conflict do nothing
+      """, nativeQuery = true)
+  void insertIfAbsent(
+      @Param("postId") long postId,
+      @Param("userId") long userId,
+      @Param("reaction") String reaction,
+      @Param("createdAt") Instant createdAt
   );
 }

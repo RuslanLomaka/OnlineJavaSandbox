@@ -44,8 +44,15 @@ public class JavaRunnerService {
    * from it -- that timeout must always exceed the longest an
    * execution here can legitimately take, or callers time out on work
    * that's still genuinely in progress.
+   *
+   * <p>Covers the whole {@code docker run}: container start, compiling
+   * and running. 40 seconds keeps the gateway's worst case (one full run
+   * waited for, plus this request's own, plus slack: 90 s) under
+   * Cloudflare's 100-second limit for an origin response. Past that,
+   * Cloudflare shows the user a 524 error page while the work carries on
+   * unseen.
    */
-  static final int EXECUTION_TIMEOUT_SECONDS = 100;
+  static final int EXECUTION_TIMEOUT_SECONDS = 40;
 
   /**
    * The maximum number of bytes of combined stdout/stderr output that

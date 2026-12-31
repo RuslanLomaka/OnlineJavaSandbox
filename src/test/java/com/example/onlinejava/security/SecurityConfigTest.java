@@ -101,7 +101,10 @@ class SecurityConfigTest {
 
   @Test
   void anonymousSandboxRunGetsUnauthorizedInsteadOfRedirect() throws Exception {
+    // With a CSRF token, so the request gets past the CSRF filter to the
+    // login check (without one it is a 403, which the page treats the same).
     mockMvc.perform(post("/sandbox/run")
+            .with(csrf())
             .contentType(MediaType.TEXT_PLAIN)
             .content("public class Main {}"))
         .andExpect(status().isUnauthorized());
@@ -129,12 +132,31 @@ class SecurityConfigTest {
   }
 
   @Test
-  void sandboxRunIsExemptFromCsrf() throws Exception {
+  void sandboxRunRequiresCsrfToken() throws Exception {
     mockMvc.perform(post("/sandbox/run")
             .with(appUser())
             .contentType(MediaType.TEXT_PLAIN)
             .content("x"))
+        .andExpect(status().isForbidden());
+  }
+
+  @Test
+  void sandboxRunSucceedsWithCsrfToken() throws Exception {
+    mockMvc.perform(post("/sandbox/run")
+            .with(appUser())
+            .with(csrf())
+            .contentType(MediaType.TEXT_PLAIN)
+            .content("x"))
         .andExpect(status().isOk());
+  }
+
+  @Test
+  void sandboxPageRendersCsrfMetaTags() throws Exception {
+    mockMvc.perform(get("/sandbox").with(oauth2Login()))
+        .andExpect(status().isOk())
+        .andExpect(content().string(allOf(
+            containsString("<meta name=\"_csrf\""),
+            containsString("/js/csrf.js"))));
   }
 
   @Test

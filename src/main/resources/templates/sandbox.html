@@ -6,6 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <th:block th:replace="~{fragments/head :: pwa}"></th:block>
+    <th:block th:replace="~{fragments/csrf :: meta}"></th:block>
 
     <title>Java Sandbox</title>
 
@@ -50,6 +51,8 @@
 
 <!-- Monaco's AMD loader (vendored; see scripts/vendor-monaco.sh). -->
 <script th:src="@{/vendor/monaco-editor-0.56.0/min/vs/loader.js}"></script>
+<!-- Supplies csrfHeaders() for the Run request. -->
+<script th:src="@{/js/csrf.js}"></script>
 <script type="module" th:src="@{/js/sandbox.js}"></script>
 
 </body>

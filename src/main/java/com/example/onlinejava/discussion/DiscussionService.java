@@ -243,10 +243,8 @@ public class DiscussionService {
   ) {
     rateLimiter.check(userId, UserRateLimiter.Action.REACTION);
     requireLive(findPost(postId));
-    final PostReactionId id = new PostReactionId(postId, userId, reaction);
-    if (!reactions.existsById(id)) {
-      reactions.save(new PostReaction(id, clock.instant()));
-    }
+    // Idempotent and safe under concurrency (see insertIfAbsent).
+    reactions.insertIfAbsent(postId, userId, reaction.name(), clock.instant());
     return reactionViews(List.of(postId), userId).getOrDefault(postId, List.of());
   }
 

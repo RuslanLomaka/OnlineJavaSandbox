@@ -27,8 +27,8 @@ public class SecurityConfig {
 
   /**
    * Builds the production security filter chain: permits login-related
-   * routes, requires OAuth2 authentication for everything else, and
-   * exempts the sandbox execution endpoint from CSRF protection.
+   * routes, requires OAuth2 authentication for everything else, and keeps
+   * CSRF protection on for every state-changing request.
    *
    * <p>Every successful login goes through {@link AppUserLoginService},
    * which records the user in the database and makes the principal an
@@ -73,9 +73,13 @@ public class SecurityConfig {
                     PathPatternRequestMatcher.pathPattern(HttpMethod.POST, "/problems/*/run")))
             .defaultAuthenticationEntryPointFor(
                 new LoginUrlAuthenticationEntryPoint(GITHUB_LOGIN_URL),
-                AnyRequestMatcher.INSTANCE))
+                AnyRequestMatcher.INSTANCE));
 
-        .csrf(csrf -> csrf.ignoringRequestMatchers("/sandbox/run"));
+    // CSRF protection stays on for every state-changing request, the two run
+    // endpoints included: their fetch() calls send csrfHeaders() (csrf.js),
+    // with the token from the fragments/csrf meta tags. A text/plain POST is
+    // a "simple" request any other site can send without a CORS preflight,
+    // so without the token a malicious page could run code as its visitor.
 
     SecurityHeaders.apply(http);
 

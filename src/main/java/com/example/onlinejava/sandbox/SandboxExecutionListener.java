@@ -1,6 +1,7 @@
 package com.example.onlinejava.sandbox;
 
 
+import java.time.Clock;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
@@ -33,6 +34,11 @@ public class SandboxExecutionListener {
   private final JavaRunnerService javaRunnerService;
 
   /**
+   * Source of the current time for the start-deadline check.
+   */
+  private final Clock clock;
+
+  /**
    * Logs unexpected failures from {@link #runNextRequestFromQueue}.
    * Normal execution failures (bad user code, timeouts, etc.) are
    * already turned into readable output by {@link JavaRunnerService}
@@ -46,9 +52,12 @@ public class SandboxExecutionListener {
    *
    * @param javaRunnerService service responsible for executing Java
    *     code inside a Docker container
+   * @param clock source of the current time, compared against the
+   *     request's start deadline
    */
-  SandboxExecutionListener(JavaRunnerService javaRunnerService) {
+  SandboxExecutionListener(JavaRunnerService javaRunnerService, Clock clock) {
     this.javaRunnerService = javaRunnerService;
+    this.clock = clock;
   }
 
   /**
@@ -79,6 +88,10 @@ public class SandboxExecutionListener {
    *     header so this class's logs (and, since it calls
    *     {@link JavaRunnerService} on this same thread, that class's
    *     logs too) carry it
+   * @param startDeadline epoch millis after which the gateway can no
+   *     longer use the result ({@link SandboxExecutionGateway#START_DEADLINE_HEADER});
+   *     a request picked up later is skipped instead of run. Optional so
+   *     a message without it still runs.
    * @return the execution output, sent back as the reply
    */
   @RabbitListener(
@@ -88,16 +101,25 @@ public class SandboxExecutionListener {
       // strictly one at a time, making that class's 2-permit semaphore
       // unreachable (there's never more than one call to run() to contend
       // for it) and queueing a second request's start behind the first
-      // request's own up-to-100s execution.
+      // request's own execution (up to EXECUTION_TIMEOUT_SECONDS).
       concurrency = "" + JavaRunnerService.MAX_CONCURRENT_EXECUTIONS
   )
   String runNextRequestFromQueue(
       String sourceCode,
-      @Header(AmqpHeaders.CORRELATION_ID) String correlationId
+      @Header(AmqpHeaders.CORRELATION_ID) String correlationId,
+      @Header(name = SandboxExecutionGateway.START_DEADLINE_HEADER, required = false)
+      Long startDeadline
   ) {
     MDC.put("correlationId", correlationId);
     try {
       log.info("Consumed");
+
+      if (startDeadline != null && clock.millis() > startDeadline) {
+        // The gateway call has given up (or will before this could
+        // finish). Nobody reads this reply; it only frees the slot.
+        log.warn("Skipped: start deadline passed, the caller is no longer waiting");
+        return "Execution skipped: the request waited too long in the queue.";
+      }
 
       String result;
       try {
