@@ -88,8 +88,10 @@ viewButtons.forEach((button) => button.addEventListener("click", () => setView(b
 // ---------- Resizable divider (desktop) ----------
 // The left pane's width is a percentage in the --problem-width custom
 // property on <main>, mirrored in the divider's data-width and saved in
-// localStorage so it survives page loads.
+// localStorage so it survives page loads. Arrow-key steps are announced
+// through the #paneWidthStatus live region (a button has no aria-valuenow).
 const divider = document.getElementById("paneDivider");
+const widthStatus = document.getElementById("paneWidthStatus");
 const WIDTH_KEY = "problem.paneWidth";
 const clampWidth = (percent) => Math.min(70, Math.max(25, percent));
 
@@ -130,6 +132,7 @@ divider.addEventListener("keydown", (event) => {
         event.preventDefault();
         const width = setPaneWidth(Number(divider.dataset.width) + step);
         localStorage.setItem(WIDTH_KEY, String(width));
+        widthStatus.textContent = `Problem pane ${Math.round(width)}% wide`;
     }
 });
 
