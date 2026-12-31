@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Binary Tree Maximum Depth</title></head>
+<body>
+<!--
+    Theory tab for the Binary Tree Maximum Depth problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [["1","0"]] as an inline expression. Math is native MathML; the animation is the
+    "binary-tree-max-depth" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        The depth of a tree is one (for the root) plus the depth of its deeper subtree. An empty
+        tree has depth 0. That sentence is already the whole recursive solution.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="binary-tree-max-depth" data-viz-title="Depth of the tree 3, 9, 20, ·, ·, 15, 7"></div>
+
+    <h2>The math</h2>
+
+    <h3>The recurrence</h3>
+    <div class="theory-math">
+        <math display="block">
+            <mrow>
+                <mi>depth</mi><mo stretchy="false">(</mo><mi>t</mi><mo stretchy="false">)</mo><mo>=</mo>
+                <mrow><mo>{</mo>
+                    <mtable columnalign="left">
+                        <mtr><mtd><mn>0</mn></mtd><mtd><mtext>if&#160;</mtext><mi>t</mi><mo>=</mo><mi>null</mi></mtd></mtr>
+                        <mtr><mtd><mn>1</mn><mo>+</mo><mi>max</mi><mo stretchy="false">(</mo><mi>depth</mi><mo stretchy="false">(</mo><mi>t</mi><mo>.</mo><mi>left</mi><mo stretchy="false">)</mo><mo>,</mo><mi>depth</mi><mo stretchy="false">(</mo><mi>t</mi><mo>.</mo><mi>right</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mtd><mtd><mtext>otherwise</mtext></mtd></mtr>
+                    </mtable>
+                </mrow>
+            </mrow>
+        </math>
+        <p>The null case is the base case that stops the recursion. A leaf gets 1 + max(0, 0) = 1.</p>
+    </div>
+
+    <h3>Why it is correct (induction)</h3>
+    <p>Assume the formula is right for both subtrees, which are smaller trees. The longest root-to-leaf path
+        goes through the root and then down one subtree, so its node count is 1 plus the longer of the two
+        subtree paths. The base case (null) is right by definition, so the formula holds for every tree.</p>
+
+    <h3>How deep can a tree with n nodes be?</h3>
+    <div class="theory-math">
+        <math display="block">
+            <mrow>
+                <mrow><mo>⌈</mo><msub><mi>log</mi><mn>2</mn></msub><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo><mo>⌉</mo></mrow>
+                <mo>≤</mo><mi>depth</mi><mo>≤</mo><mi>n</mi>
+            </mrow>
+        </math>
+        <p>Perfectly balanced at the left end (a full tree of depth d has 2<sup>d</sup> − 1 nodes), a single chain at the right end.</p>
+    </div>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><td>Time</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math>: every node is visited once.</td></tr>
+            <tr><td>Extra space</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>h</mi><mo stretchy="false">)</mo></math> for the call stack, where h is the depth: O(log n) when balanced, O(n) for a chain. A level-by-level loop with a queue avoids recursion.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Counting edges instead of nodes</strong>: a single node has depth 1, not 0.</li>
+            <li><strong>Following only one side</strong> (always left, or left-else-right) misses a deeper branch elsewhere.</li>
+            <li><strong>Recursing on the same node</strong> (<code>maxDepth(root)</code> instead of <code>root.left</code>) never ends: a StackOverflowError.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

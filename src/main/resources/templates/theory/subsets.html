@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Subsets</title></head>
+<body>
+<!--
+    Theory tab for the Subsets problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [["1","0"]] as an inline expression. Math is native MathML; the animation is the
+    "subsets" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Every number is either in a subset or not: two choices per number. Start with the empty
+        subset; for each number, copy every subset you already have and add the number to the copy.
+        The list doubles each time.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="subsets" data-viz-title="All subsets of 1, 2, 3"></div>
+
+    <h2>The math</h2>
+
+    <h3>Why there are 2ⁿ</h3>
+    <div class="theory-math">
+        <math display="block">
+            <mrow>
+                <munder><munder accentunder="true"><mrow><mn>2</mn><mo>×</mo><mn>2</mn><mo>×</mo><mo>⋯</mo><mo>×</mo><mn>2</mn></mrow><mo>⏟</mo></munder><mrow><mi>n</mi><mtext>&#160;choices</mtext></mrow></munder>
+                <mo>=</mo><msup><mn>2</mn><mi>n</mi></msup>
+                <mo>=</mo>
+                <munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mi>n</mi></munderover>
+                <mrow><mo>(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo>)</mo></mrow>
+            </mrow>
+        </math>
+        <p>Left: in or out for each number. Right: the same total counted by size (C(n, k) subsets of size k).
+            For [1, 2, 3]: 1 + 3 + 3 + 1 = 8.</p>
+    </div>
+
+    <h3>Subsets are binary numbers</h3>
+    <p>Write a number m from 0 to 2<sup>n</sup> − 1 in binary with n digits. Bit i set means
+        nums[i] is in the subset. Every m gives a different subset and every subset is some m:</p>
+    <table class="theory-table">
+        <thead><tr><th>m</th><th>bits (3 2 1)</th><th>subset</th></tr></thead>
+        <tbody>
+            <tr><td>0</td><td>000</td><td>[]</td></tr>
+            <tr><td>3</td><td>011</td><td>[1, 2]</td></tr>
+            <tr><td>5</td><td>101</td><td>[1, 3]</td></tr>
+            <tr><td>7</td><td>111</td><td>[1, 2, 3]</td></tr>
+        </tbody>
+    </table>
+    <p>That gives a third way to write it: loop m over 0 … 2<sup>n</sup> − 1 and test each bit
+        with <code>(m &amp; (1 &lt;&lt; i)) != 0</code>. Backtracking (choose, recurse, un-choose) is the
+        fourth, and the one that generalises to harder problems.</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><td>Time</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo>·</mo><msup><mn>2</mn><mi>n</mi></msup><mo stretchy="false">)</mo></math>: 2ⁿ subsets with up to n numbers each to copy. No method can do better, because that is the size of the output.</td></tr>
+            <tr><td>Output size</td><td>n · 2<sup>n−1</sup> numbers in total: each number appears in half of the subsets.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Adding the same list object</strong> and changing it later: every entry ends up identical. Add a copy (<code>new ArrayList&lt;&gt;(current)</code>).</li>
+            <li><strong>Forgetting the empty subset</strong>: [] is one of the 2ⁿ (and the only subset of an empty array).</li>
+            <li><strong>Iterating over the list while adding to it</strong> loops forever: remember its size first.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

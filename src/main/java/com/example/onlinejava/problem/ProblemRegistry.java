@@ -109,6 +109,19 @@ public class ProblemRegistry {
   }
 
   /**
+   * Returns every problem in site order: topics in menu order, and within a
+   * topic in {@link #DISPLAY_ORDER}. This is the order of the search palette
+   * and of the previous/next links on problem pages.
+   *
+   * @return all problems, flattened in site order
+   */
+  public List<Problem> problemsInOrder() {
+    return problemsByTopic().values().stream()
+        .flatMap(List::stream)
+        .toList();
+  }
+
+  /**
    * Returns all registered problem definitions.
    *
    * @return an immutable snapshot of every registered problem definition

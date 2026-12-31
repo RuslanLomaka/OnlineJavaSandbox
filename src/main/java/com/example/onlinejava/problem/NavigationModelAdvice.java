@@ -10,7 +10,8 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 
 /**
  * Supplies the navbar's "Data Structures" and "Algorithms" menus to every page
- * as the {@code navSections} model attribute.
+ * as the {@code navSections} model attribute, and the list of every problem
+ * for the search palette (Ctrl+K, {@code /js/nav.js}) as {@code navProblems}.
  *
  * <p>Problems are registered at startup and never change, so the menu model is
  * built once and reused.
@@ -37,17 +38,43 @@ public class NavigationModelAdvice {
   public record NavTopic(String title, String path, int problemCount) {
   }
 
+  /**
+   * One search-palette entry.
+   *
+   * @param title problem title
+   * @param path problem page URL
+   * @param topic topic title, shown next to the title and searched too
+   * @param difficulty difficulty label, shown as a chip
+   */
+  public record NavProblem(String title, String path, String topic, String difficulty) {
+  }
+
   private final List<NavSection> sections;
+  private final List<NavProblem> problems;
 
   /**
    * Builds the menu model.
    *
    * @param registry problem registry; absent in web-layer test slices that
-   *     don't load it, in which case the menus are simply empty
+   *     don't load it, in which case the menus and the palette are empty
    */
   public NavigationModelAdvice(final ObjectProvider<ProblemRegistry> registry) {
     final ProblemRegistry available = registry.getIfAvailable();
     this.sections = available == null ? List.of() : build(available.problemsByTopic());
+    this.problems = available == null ? List.of() : available.problemsInOrder().stream()
+        .map(problem -> new NavProblem(problem.getTitle(), problem.getPath(),
+            problem.getTopic().title(), problem.getDifficulty().name()))
+        .toList();
+  }
+
+  /**
+   * Returns every problem for the search palette.
+   *
+   * @return problems in site order
+   */
+  @ModelAttribute("navProblems")
+  public List<NavProblem> navProblems() {
+    return problems;
   }
 
   /**

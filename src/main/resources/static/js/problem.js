@@ -1,5 +1,8 @@
-// Generic problem page: hint toggle, the method-body editor, Run Tests, and
-// the discussion post count next to the "Discussion" link.
+// Generic problem page (templates/problem.html):
+// - the workspace: Description / Theory tabs, the phone's bottom view tabs
+//   (data-view on <main>), and the draggable divider between the panes;
+// - the hint toggle, the method-body editor and Run Tests;
+// - the discussion post count next to the "Discussion" link.
 import { createJavaEditor, editorLog } from "./editor/java-editor.js";
 import { renderConsole } from "./console-output.js";
 
@@ -16,20 +19,128 @@ const testStatus = document.getElementById("testStatus");
 const showOutput = (text, running = false) =>
     renderConsole(testConsole, text, { status: testStatus, running });
 
-// Shows or hides the problem hint.
+// Shows or hides the problem hint (a [hidden] paragraph).
 if (hintButton && hintText) {
     hintButton.addEventListener("click", () => {
-        const isHidden = hintText.style.display === "none";
-        hintText.style.display = isHidden ? "block" : "none";
-        hintButton.textContent = isHidden ? "Hide Hint" : "Show Hint";
+        hintText.hidden = !hintText.hidden;
+        hintButton.textContent = hintText.hidden ? "Show Hint" : "Hide Hint";
     });
 }
+
+// ---------- Description / Theory tabs ----------
+// Standard ARIA tabs: click, or Left/Right arrows while a tab has focus.
+const tabs = [...document.querySelectorAll(".pane-tab")];
+const problemScroll = document.getElementById("problemScroll");
+
+function selectTab(tab, { focus = false } = {}) {
+    tabs.forEach((other) => {
+        const selected = other === tab;
+        other.setAttribute("aria-selected", String(selected));
+        other.tabIndex = selected ? 0 : -1;
+        document.getElementById(other.getAttribute("aria-controls")).hidden = !selected;
+    });
+    problemScroll.scrollTop = 0;
+    if (focus) {
+        tab.focus();
+    }
+    // Keeps the phone's bottom tabs in step when the view is a problem view.
+    if (workspace.dataset.view === "problem" || workspace.dataset.view === "theory") {
+        setView(tab.id === "tabTheory" ? "theory" : "problem", { syncTab: false });
+    }
+}
+
+tabs.forEach((tab, i) => {
+    tab.addEventListener("click", () => selectTab(tab));
+    tab.addEventListener("keydown", (event) => {
+        const step = { ArrowRight: 1, ArrowLeft: -1 }[event.key];
+        if (step) {
+            event.preventDefault();
+            selectTab(tabs[(i + step + tabs.length) % tabs.length], { focus: true });
+        }
+    });
+});
+
+// "Open the Theory tab" links inside the description.
+document.querySelectorAll("[data-open-tab]").forEach((button) => {
+    button.addEventListener("click", () => selectTab(document.getElementById(button.dataset.openTab)));
+});
+
+// ---------- Phone views (bottom tab bar) ----------
+// problem.css shows one pane per data-view value under 900px; on wider
+// screens data-view changes nothing visible, both panes stay side by side.
+const workspace = document.getElementById("workspace");
+const viewButtons = [...document.querySelectorAll(".mobile-tabs [data-view]")];
+const resultsDot = document.getElementById("resultsDot");
+
+function setView(view, { syncTab = true } = {}) {
+    workspace.dataset.view = view;
+    viewButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.view === view)));
+    if (syncTab && (view === "problem" || view === "theory")) {
+        selectTab(document.getElementById(view === "theory" ? "tabTheory" : "tabDescription"));
+    }
+    if (view === "results") {
+        resultsDot.hidden = true;
+    }
+}
+
+viewButtons.forEach((button) => button.addEventListener("click", () => setView(button.dataset.view)));
+
+// ---------- Resizable divider (desktop) ----------
+// The left pane's width is a percentage in the --problem-width custom
+// property on <main>, saved in localStorage so it survives page loads.
+const divider = document.getElementById("paneDivider");
+const WIDTH_KEY = "problem.paneWidth";
+const clampWidth = (percent) => Math.min(70, Math.max(25, percent));
+
+function setPaneWidth(percent) {
+    const width = clampWidth(percent);
+    workspace.style.setProperty("--problem-width", `${width}%`);
+    divider.setAttribute("aria-valuenow", String(Math.round(width)));
+    return width;
+}
+
+const savedWidth = Number(localStorage.getItem(WIDTH_KEY));
+if (savedWidth) {
+    setPaneWidth(savedWidth);
+}
+
+divider.addEventListener("pointerdown", (event) => {
+    divider.setPointerCapture(event.pointerId);
+    workspace.classList.add("is-resizing");
+    const bounds = workspace.getBoundingClientRect();
+    const move = (moveEvent) => {
+        setPaneWidth(((moveEvent.clientX - bounds.left) / bounds.width) * 100);
+    };
+    const stop = () => {
+        workspace.classList.remove("is-resizing");
+        localStorage.setItem(WIDTH_KEY, divider.getAttribute("aria-valuenow"));
+        divider.removeEventListener("pointermove", move);
+        divider.removeEventListener("pointerup", stop);
+        divider.removeEventListener("pointercancel", stop);
+    };
+    divider.addEventListener("pointermove", move);
+    divider.addEventListener("pointerup", stop);
+    divider.addEventListener("pointercancel", stop);
+});
+
+divider.addEventListener("keydown", (event) => {
+    const step = { ArrowLeft: -2, ArrowRight: 2 }[event.key];
+    if (step) {
+        event.preventDefault();
+        const width = setPaneWidth(Number(divider.getAttribute("aria-valuenow")) + step);
+        localStorage.setItem(WIDTH_KEY, String(width));
+    }
+});
 
 let editor;
 
 // Runs the user's method body against the problem's hidden tests (server side).
 async function runTests() {
     runTestsButton.disabled = true;
+    // On a phone the results are a separate view: show it while tests run.
+    if (workspace.dataset.view === "code") {
+        setView("results");
+    }
     showOutput("Running tests...", true);
     try {
         const response = await fetch(`/problems/${encodeURIComponent(slug)}/run`, {
@@ -49,6 +160,8 @@ async function runTests() {
         }
         const result = await response.text();
         showOutput(response.ok ? result : `Error (${response.status}): ${result}`);
+        // A dot on the phone's Results tab when results arrive out of view.
+        resultsDot.hidden = workspace.dataset.view === "results";
     } catch (error) {
         showOutput(`Request failed: ${error.message}`);
     } finally {

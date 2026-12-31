@@ -9,6 +9,12 @@
     navSections (NavigationModelAdvice). They are <details> elements, so they
     open and close without JavaScript; /js/nav.js only adds "close on outside
     click / Escape".
+
+    The search button opens the problem palette (<dialog id="palette">):
+    every problem, topic and page as a link, filtered as you type. Ctrl+K
+    (Cmd+K on a Mac) or "/" opens it too. The entries are rendered here from
+    navProblems / navSections, because the CSP allows no inline scripts;
+    /js/nav.js only filters them and handles the keyboard.
 -->
 <nav th:fragment="navbar"
      class="navbar"
@@ -66,6 +72,80 @@
         </div>
 
     </div>
+
+    <!-- Opens the problem palette; always visible, also on phones. -->
+    <button type="button"
+            class="palette-open"
+            id="paletteOpen"
+            aria-haspopup="dialog"
+            aria-controls="palette">
+        <span aria-hidden="true">⌕</span>
+        <span class="palette-open-label">Search problems</span>
+        <kbd class="palette-open-kbd">Ctrl K</kbd>
+    </button>
+
+    <dialog id="palette"
+            class="palette"
+            aria-label="Search problems">
+        <div class="palette-box">
+            <input id="paletteInput"
+                   class="palette-input"
+                   type="search"
+                   placeholder="Jump to a problem, topic or page…"
+                   autocomplete="off"
+                   spellcheck="false"
+                   role="combobox"
+                   aria-expanded="true"
+                   aria-controls="paletteList"
+                   aria-autocomplete="list">
+            <ul id="paletteList"
+                class="palette-list"
+                role="listbox">
+                <li th:each="item : ${navProblems}" role="presentation">
+                    <a th:href="@{${item.path}}"
+                       class="palette-item"
+                       role="option"
+                       th:attr="data-search=${item.title + ' ' + item.topic + ' ' + item.difficulty}">
+                        <span class="palette-item-title" th:text="${item.title}">Binary Search</span>
+                        <span class="palette-item-meta" th:text="${item.topic}">Searching</span>
+                        <span class="palette-chip"
+                              th:classappend="'palette-chip-' + ${#strings.toLowerCase(item.difficulty)}"
+                              th:text="${#strings.toLowerCase(item.difficulty)}">easy</span>
+                    </a>
+                </li>
+                <th:block th:each="section : ${navSections}">
+                    <li th:each="topic : ${section.topics}" role="presentation">
+                        <a th:href="@{${topic.path}}"
+                           class="palette-item"
+                           role="option"
+                           th:attr="data-search=${topic.title + ' ' + section.title + ' topic'}">
+                            <span class="palette-item-title" th:text="${topic.title}">Sorting</span>
+                            <span class="palette-item-meta" th:text="${section.title}">Algorithms</span>
+                            <span class="palette-chip">topic</span>
+                        </a>
+                    </li>
+                </th:block>
+                <li role="presentation">
+                    <a th:href="@{/sandbox}" class="palette-item" role="option" data-search="sandbox playground run java">
+                        <span class="palette-item-title">Sandbox</span>
+                        <span class="palette-item-meta">Run any Java code</span>
+                        <span class="palette-chip">page</span>
+                    </a>
+                </li>
+                <li role="presentation">
+                    <a th:href="@{/problems}" class="palette-item" role="option" data-search="all problems overview list">
+                        <span class="palette-item-title">All problems</span>
+                        <span class="palette-item-meta">Overview</span>
+                        <span class="palette-chip">page</span>
+                    </a>
+                </li>
+            </ul>
+            <p class="palette-empty" id="paletteEmpty" hidden>No match.</p>
+            <p class="palette-help" aria-hidden="true">
+                <kbd>↑</kbd><kbd>↓</kbd> move · <kbd>Enter</kbd> open · <kbd>Esc</kbd> close
+            </p>
+        </div>
+    </dialog>
 
     <div class="navbar-right">
 

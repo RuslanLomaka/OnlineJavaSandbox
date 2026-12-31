@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Maximum Subarray</title></head>
+<body>
+<!--
+    Theory tab for the Maximum Subarray problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [["1","0"]] as an inline expression. Math is native MathML; the animation is the
+    "maximum-subarray" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        For every position, ask: what is the best sum of a subarray that <em>ends here</em>?
+        Either it is the current value alone, or the current value added to the best run ending
+        one step earlier, whichever is larger. The answer is the best of these. This is
+        <strong>Kadane's algorithm</strong>.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="maximum-subarray" data-viz-title="Kadane's algorithm on -2, 1, -3, 4, -1, 2, 1, -5, 4"></div>
+
+    <h2>The math</h2>
+
+    <h3>The recurrence</h3>
+    <div class="theory-math">
+        <math display="block">
+            <mrow>
+                <msub><mi>E</mi><mn>0</mn></msub><mo>=</mo><msub><mi>a</mi><mn>0</mn></msub>
+                <mspace width="1.5em"></mspace>
+                <msub><mi>E</mi><mi>i</mi></msub><mo>=</mo>
+                <mi>max</mi><mo stretchy="false">(</mo><msub><mi>a</mi><mi>i</mi></msub><mo>,</mo>
+                <msub><mi>E</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>+</mo><msub><mi>a</mi><mi>i</mi></msub><mo stretchy="false">)</mo>
+                <mspace width="1.5em"></mspace>
+                <mtext>answer</mtext><mo>=</mo>
+                <munder><mi>max</mi><mi>i</mi></munder><msub><mi>E</mi><mi>i</mi></msub>
+            </mrow>
+        </math>
+        <p>E<sub>i</sub> is the best sum of a non-empty subarray ending at index i. Every subarray ends somewhere,
+            so the best E<sub>i</sub> is the best subarray overall.</p>
+    </div>
+
+    <h3>Why the choice is that simple</h3>
+    <p>A subarray ending at i is either just [a<sub>i</sub>], or a subarray ending at i − 1 followed by
+        a<sub>i</sub>. The best of the second kind uses the best run ending at i − 1, which is
+        E<sub>i−1</sub>. So when E<sub>i−1</sub> &lt; 0, carrying it along only lowers the sum, and a
+        new run starts at a<sub>i</sub>.</p>
+
+    <h3>The same idea with prefix sums</h3>
+    <div class="theory-math">
+        <math display="block">
+            <mrow>
+                <munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mi>i</mi></mrow><mi>j</mi></munderover><msub><mi>a</mi><mi>k</mi></msub>
+                <mo>=</mo><msub><mi>S</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><msub><mi>S</mi><mi>i</mi></msub>
+                <mspace width="1.5em"></mspace>
+                <mtext>so the best sum ending at j is&#160;</mtext>
+                <msub><mi>S</mi><mrow><mi>j</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo>
+                <munder><mi>min</mi><mrow><mi>i</mi><mo>≤</mo><mi>j</mi></mrow></munder><msub><mi>S</mi><mi>i</mi></msub>
+            </mrow>
+        </math>
+        <p>S<sub>i</sub> is the sum of the first i values. Tracking the smallest prefix sum so far gives another O(n) solution.</p>
+    </div>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><td>Time</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math>: one pass. Checking every subarray is O(n²), and the hidden tests time a 200,000-element input.</td></tr>
+            <tr><td>Extra space</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math>: only E<sub>i−1</sub> and the best so far are needed.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Starting best at 0</strong>: for [-3, -1, -2] the answer is −1, and 0 would mean the empty subarray, which is not allowed.</li>
+            <li><strong>Resetting the run to 0</strong> instead of to a<sub>i</sub> has the same problem with all-negative arrays.</li>
+            <li><strong>Two nested loops</strong> are correct but O(n²): too slow for the timed test.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

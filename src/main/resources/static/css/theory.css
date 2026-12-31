@@ -1,0 +1,385 @@
+/* ============================================================
+   THEORY TAB (templates/theory/*.html)
+   ------------------------------------------------------------
+   Text, math (native MathML: no library, nothing for the CSP to
+   allow), complexity tables, "common mistakes" notes, and the
+   step-through player (/js/theory/viz-player.js).
+   ============================================================ */
+
+.problem-theory {
+    line-height: 1.65;
+    color: #d0d0d0;
+}
+
+.problem-theory h2 {
+    margin: 30px 0 12px;
+    color: #ffffff;
+    font-size: 20px;
+}
+
+.problem-theory h2:first-child {
+    margin-top: 6px;
+}
+
+.problem-theory h3 {
+    margin: 22px 0 8px;
+    color: #ffffff;
+    font-size: 16px;
+}
+
+.problem-theory p,
+.problem-theory li {
+    color: #d0d0d0;
+}
+
+.problem-theory ul,
+.problem-theory ol {
+    padding-left: 22px;
+}
+
+.problem-theory li {
+    margin-bottom: 6px;
+}
+
+.problem-theory code {
+    padding: 1px 5px;
+    border-radius: 4px;
+    background: #2a2d33;
+    color: #e6edf3;
+    font-size: 0.92em;
+}
+
+.problem-theory strong {
+    color: #ffffff;
+}
+
+/* The one-sentence idea at the top of every theory. */
+.theory-lead {
+    padding: 14px 16px;
+    border-left: 3px solid #73ff73;
+    border-radius: 0 8px 8px 0;
+    background: #1d2a21;
+    color: #e6efe8 !important;
+    font-size: 15px;
+}
+
+/* A displayed formula with a short explanation underneath. */
+.theory-math {
+    margin: 14px 0;
+    padding: 14px 16px;
+    border: 1px solid #343a44;
+    border-radius: 8px;
+    background: #191c21;
+    overflow-x: auto;
+}
+
+.theory-math math {
+    font-size: 1.15em;
+    color: #ffffff;
+}
+
+.theory-math p {
+    margin: 10px 0 0;
+    color: #9da7b3 !important;
+    font-size: 13px;
+}
+
+/* Complexity table. */
+.theory-table {
+    width: 100%;
+    margin: 12px 0;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+.theory-table th,
+.theory-table td {
+    padding: 8px 10px;
+    border-bottom: 1px solid #333a44;
+    text-align: left;
+    vertical-align: top;
+}
+
+.theory-table th {
+    color: #9da7b3;
+    font-weight: 600;
+}
+
+.theory-table td:first-child {
+    color: #ffffff;
+}
+
+/* Common mistakes, the ones the hidden tests catch. */
+.theory-pitfalls {
+    padding: 12px 16px 6px;
+    border: 1px solid #5a3a2a;
+    border-radius: 8px;
+    background: #2a1f1a;
+}
+
+.theory-pitfalls h3 {
+    margin-top: 0;
+    color: #ffb37a;
+}
+
+.theory-pitfalls li {
+    color: #e5d3c7;
+}
+
+
+/* ============================================================
+   STEP-THROUGH PLAYER
+   ============================================================ */
+
+.viz {
+    margin: 14px 0 6px;
+    padding: 14px;
+    border: 1px solid #343a44;
+    border-radius: 10px;
+    background: #14171b;
+}
+
+.viz:focus-visible {
+    outline: 2px solid #79c0ff;
+}
+
+/* The drawing. Wide rows scroll sideways inside it, never the page. */
+.viz-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-bottom: 4px;
+    overflow-x: auto;
+}
+
+.viz-row {
+    display: flex;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+.viz-label {
+    flex: 0 0 86px;
+    padding-bottom: 22px;
+    color: #8b949e;
+    font-size: 12px;
+    text-align: right;
+}
+
+.viz-label:empty {
+    visibility: hidden;
+}
+
+.viz-cells {
+    display: flex;
+    gap: 4px;
+}
+
+.viz-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+}
+
+.viz-cell {
+    display: grid;
+    place-items: center;
+    min-width: 34px;
+    height: 34px;
+    padding: 0 6px;
+    border: 1px solid #3a404a;
+    border-radius: 6px;
+    background: #22262d;
+    color: #e6edf3;
+    font-size: 14px;
+    white-space: nowrap;
+    transition: background-color 0.25s, border-color 0.25s, color 0.25s, height 0.25s;
+}
+
+/* Bars: the value sets the height. --bar is 0-100 (from the player); a
+   percentage would not work here, as the row has no fixed height to take
+   a share of. */
+.viz-row-bars .viz-cell {
+    align-items: end;
+    height: calc(22px + var(--bar, 0) * 1.1px);
+    padding-bottom: 4px;
+    font-size: 13px;
+}
+
+.viz-mark {
+    min-height: 18px;
+    color: #79c0ff;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* Cell states (see the list in tracers.js). */
+.viz-cell[data-state="active"] {
+    border-color: #e3b341;
+    background: #4a3b12;
+    color: #ffffff;
+}
+
+.viz-cell[data-state="compare"] {
+    border-color: #d2a8ff;
+    background: #3a2a52;
+}
+
+.viz-cell[data-state="swap"] {
+    border-color: #ff9f43;
+    background: #5a3412;
+    color: #ffffff;
+}
+
+.viz-cell[data-state="done"] {
+    border-color: #2ea043;
+    background: #183a22;
+    color: #9be9a8;
+}
+
+.viz-cell[data-state="found"] {
+    border-color: #73ff73;
+    background: #24863d;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.viz-cell[data-state="bad"] {
+    border-color: #f85149;
+    background: #5a1d1b;
+    color: #ffffff;
+}
+
+.viz-cell[data-state="dim"] {
+    opacity: 0.35;
+}
+
+.viz-cell[data-state="window"] {
+    border-color: #388bfd;
+    background: #13305a;
+}
+
+.viz-cell[data-state="empty"] {
+    border-color: transparent;
+    background: transparent;
+    color: #6e7681;
+}
+
+/* Number of Islands: one colour per island. */
+.viz-cell[data-state~="island"] {
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.viz-cell[data-state~="island-0"] { background: #1f6f43; border-color: #2ea043; }
+.viz-cell[data-state~="island-1"] { background: #1f4f8f; border-color: #388bfd; }
+.viz-cell[data-state~="island-2"] { background: #7a4a12; border-color: #d29922; }
+.viz-cell[data-state~="island-3"] { background: #6a2a6a; border-color: #bc8cff; }
+
+.viz-caption {
+    min-height: 3.3em;
+    margin: 12px 0 8px;
+    color: #e6edf3 !important;
+    font-size: 14px;
+}
+
+.viz-vars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 10px;
+}
+
+.viz-var {
+    display: inline-flex;
+    overflow: hidden;
+    border: 1px solid #343a44;
+    border-radius: 999px;
+    font-size: 12px;
+}
+
+.viz-var-name {
+    padding: 2px 8px;
+    background: #22262d;
+    color: #8b949e;
+}
+
+.viz-var-value {
+    padding: 2px 8px;
+    color: #ffffff;
+    font-weight: 700;
+}
+
+.viz-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.viz-button {
+    min-width: 38px;
+    height: 34px;
+    border: 1px solid #3a404a;
+    border-radius: 7px;
+    background: #22262d;
+    color: #e6edf3;
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.viz-button:hover:not(:disabled) {
+    border-color: #73ff73;
+    color: #73ff73;
+}
+
+.viz-button:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+.viz-slider {
+    flex: 1;
+    min-width: 90px;
+    accent-color: #2ea043;
+}
+
+.viz-counter {
+    min-width: 54px;
+    color: #8b949e;
+    font-size: 12px;
+    text-align: center;
+}
+
+.viz-speed {
+    height: 34px;
+    padding: 0 6px;
+    border: 1px solid #3a404a;
+    border-radius: 7px;
+    background: #22262d;
+    color: #e6edf3;
+    font: inherit;
+    font-size: 13px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .viz-cell {
+        transition: none;
+    }
+}
+
+@media (max-width: 900px) {
+    .viz-label {
+        flex-basis: 58px;
+        font-size: 11px;
+    }
+
+    .viz-cell {
+        min-width: 28px;
+        height: 30px;
+        font-size: 13px;
+    }
+}

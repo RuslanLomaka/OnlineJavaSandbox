@@ -1,6 +1,7 @@
 package com.example.onlinejava;
 
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.nullValue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
@@ -8,9 +9,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
+import com.example.onlinejava.problem.Problem;
 import com.example.onlinejava.problem.ProblemRegistry;
 import com.example.onlinejava.problem.Topic;
 import com.example.onlinejava.security.DevSecurityConfig;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -21,7 +24,8 @@ import org.springframework.test.web.servlet.MockMvc;
 
 /**
  * Web-layer tests for {@link PageController}: overview, topic pages, problem
- * pages, and permanent redirects from the old category URLs.
+ * pages (with their Theory tab and previous/next links), the navbar's
+ * search palette, and permanent redirects from the old category URLs.
  */
 @WebMvcTest(PageController.class)
 @Import({ProblemRegistry.class, DevSecurityConfig.class})
@@ -106,6 +110,49 @@ class PageControllerTest {
   void unknownTopicIs404() throws Exception {
     mockMvc.perform(get("/problems/no-such-topic"))
         .andExpect(status().isNotFound());
+  }
+
+  /**
+   * Renders every problem page through Thymeleaf, including its Theory
+   * fragment. A template error there fails mid-response, after the 200 is
+   * sent, so the test checks that the page got all the way to the end.
+   */
+  @Test
+  void everyProblemPageRendersCompletelyWithItsTheory() throws Exception {
+    for (final Problem problem : registry.problemsInOrder()) {
+      mockMvc.perform(get(problem.getPath()))
+          .andExpect(status().isOk())
+          .andExpect(content().string(containsString("id=\"panelTheory\"")))
+          .andExpect(content().string(containsString(
+              "data-viz=\"" + problem.getSlug() + "\"")))
+          .andExpect(content().string(containsString("</html>")));
+    }
+  }
+
+  @Test
+  void problemPageLinksToPreviousAndNextProblem() throws Exception {
+    final List<Problem> ordered = registry.problemsInOrder();
+    final Problem second = ordered.get(1);
+    mockMvc.perform(get(second.getPath()))
+        .andExpect(content().string(containsString(
+            "href=\"" + ordered.get(0).getPath() + "\"")))
+        .andExpect(content().string(containsString(
+            "href=\"" + ordered.get(2).getPath() + "\"")))
+        .andExpect(content().string(containsString("rel=\"prev\"")))
+        .andExpect(content().string(containsString("rel=\"next\"")));
+    // The first problem has no previous one.
+    mockMvc.perform(get(ordered.get(0).getPath()))
+        .andExpect(model().attribute("previousProblem", nullValue()));
+  }
+
+  @Test
+  void navbarPaletteListsEveryProblem() throws Exception {
+    final var result = mockMvc.perform(get("/sandbox"))
+        .andExpect(status().isOk())
+        .andExpect(content().string(containsString("id=\"palette\"")));
+    for (final Problem problem : registry.problemsInOrder()) {
+      result.andExpect(content().string(containsString("href=\"" + problem.getPath() + "\"")));
+    }
   }
 
   @Test

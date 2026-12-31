@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Container With Most Water</title></head>
+<body>
+<!--
+    Theory tab for the Container With Most Water problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [["1","0"]] as an inline expression. Math is native MathML; the animation is the
+    "container-with-most-water" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Start with the widest container (first and last line). The water level is set by the
+        shorter line, so moving the taller one can never help. Move the shorter line inwards
+        and keep the best area seen. One pass, two pointers.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="container-with-most-water" data-viz-title="Two pointers on 1, 8, 6, 2, 5, 4, 8, 3, 7"></div>
+
+    <h2>The math</h2>
+
+    <h3>The area of a pair</h3>
+    <div class="theory-math">
+        <math display="block">
+            <mrow>
+                <mi>A</mi><mo stretchy="false">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false">)</mo>
+                <mo>=</mo>
+                <munder><munder accentunder="true"><mrow><mo stretchy="false">(</mo><mi>j</mi><mo>−</mo><mi>i</mi><mo stretchy="false">)</mo></mrow><mo>⏟</mo></munder><mtext>width</mtext></munder>
+                <mo>×</mo>
+                <munder><munder accentunder="true"><mrow><mi>min</mi><mo stretchy="false">(</mo><msub><mi>h</mi><mi>i</mi></msub><mo>,</mo><msub><mi>h</mi><mi>j</mi></msub><mo stretchy="false">)</mo></mrow><mo>⏟</mo></munder><mtext>water level</mtext></munder>
+            </mrow>
+        </math>
+        <p>There are n(n − 1)/2 pairs. Trying them all is O(n²); the two pointers try only n − 1 of them.</p>
+    </div>
+
+    <h3>Why skipping pairs is safe</h3>
+    <p>Say h<sub>i</sub> ≤ h<sub>j</sub>, so line i is the shorter one. Every other pair that uses
+        line i with a partner k inside the range (i &lt; k &lt; j) is worse:</p>
+    <div class="theory-math">
+        <math display="block">
+            <mrow>
+                <mi>A</mi><mo stretchy="false">(</mo><mi>i</mi><mo>,</mo><mi>k</mi><mo stretchy="false">)</mo>
+                <mo>=</mo><mo stretchy="false">(</mo><mi>k</mi><mo>−</mo><mi>i</mi><mo stretchy="false">)</mo>
+                <mo>×</mo><mi>min</mi><mo stretchy="false">(</mo><msub><mi>h</mi><mi>i</mi></msub><mo>,</mo><msub><mi>h</mi><mi>k</mi></msub><mo stretchy="false">)</mo>
+                <mo>&lt;</mo>
+                <mo stretchy="false">(</mo><mi>j</mi><mo>−</mo><mi>i</mi><mo stretchy="false">)</mo><mo>×</mo><msub><mi>h</mi><mi>i</mi></msub>
+                <mo>=</mo><mi>A</mi><mo stretchy="false">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false">)</mo>
+            </mrow>
+        </math>
+        <p>Narrower, and never taller than h<sub>i</sub>. So once A(i, j) is recorded, line i has nothing
+            better to offer: drop it with i++. (Symmetrically, j-- when line j is shorter.)</p>
+    </div>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><td>Time</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math>: every step moves one pointer, and they meet after n − 1 steps.</td></tr>
+            <tr><td>Extra space</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math></td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Moving the taller line.</strong> Every container after that is narrower and still capped by the same short line.</li>
+            <li><strong>Using max instead of min</strong> for the height: water spills over the shorter side.</li>
+            <li><strong>Only checking neighbours or the two ends</strong> misses the best pair in the middle (49 in the example).</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>
