@@ -1,15 +1,11 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["config:recommended"],
+  "extends": ["config:recommended", "group:allNonMajor"],
   "packageRules": [
     {
-      "matchManagers": ["maven"],
-      "matchUpdateTypes": ["minor", "patch"],
-      "groupName": "Maven minor/patch dependencies"
-    },
-    {
       "matchManagers": ["github-actions"],
-      "groupName": "GitHub Actions"
+      "matchUpdateTypes": ["major"],
+      "groupName": "GitHub Actions (major)"
     },
     {
       "matchDatasources": ["docker"],
