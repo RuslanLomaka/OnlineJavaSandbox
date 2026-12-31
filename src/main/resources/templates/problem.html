@@ -168,14 +168,15 @@
          the problem pane's width in percent, kept up to date by problem.js.
          A button has no aria-valuenow, so after each arrow-key step
          problem.js writes the new width into #paneWidthStatus, a hidden
-         live region that screen readers announce. -->
+         <output> (implicitly role="status", a polite live region) that
+         screen readers announce. -->
     <button type="button"
             class="pane-divider"
             id="paneDivider"
             aria-label="Resize the problem and editor panes (Left and Right arrow keys)"
             aria-controls="workspace"
             data-width="42"></button>
-    <span class="sr-only" id="paneWidthStatus" role="status"></span>
+    <output class="sr-only" id="paneWidthStatus"></output>
 
     <!-- ==================== RIGHT: CODE EDITOR ==================== -->
     <section class="pane pane-code" aria-label="Solution">
