@@ -15,9 +15,14 @@ permissions:
   contents: read
   checks: write
 
+# One run per branch or PR: a new push to a PR cancels that PR's older run.
+# Runs on master are never cancelled mid-way. Deliberately NOT one group for
+# everything: GitHub keeps only one *pending* run per group and cancels it
+# when another run queues, so a shared group let any PR push silently drop a
+# waiting master deploy. Deploys get their own group on the deploy job below.
 concurrency:
-  group: online-java-production
-  cancel-in-progress: false
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
@@ -90,6 +95,12 @@ jobs:
 
   deploy:
     name: Deploy to production
+    # Deploys run one at a time. If several merges queue up, the newest waiting
+    # deploy replaces older waiting ones, which is fine: it ships the latest
+    # master, which contains them.
+    concurrency:
+      group: online-java-production
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     needs: test
 

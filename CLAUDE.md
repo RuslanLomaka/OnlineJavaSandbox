@@ -29,7 +29,7 @@ Checkstyle (Google style, `google_checks.xml`) runs in the Maven `validate` phas
 Two modes, both documented in `readme.md`:
 
 - **Dev mode** (no OAuth needed; requires a local RabbitMQ container, a local PostgreSQL at `127.0.0.1:5432/online_java` (override with `DEV_DATASOURCE_URL`), and a minimal `.env` with `RABBITMQ_USER`/`RABBITMQ_PASSWORD`, see `readme.md`): run `OnlineJavaApplication` with Spring profile `dev` active, then open `http://localhost:8080/sandbox`. This activates `security.DevSecurityConfig` instead of `security.SecurityConfig`: it permits all requests and, via `DevUserAuthenticationFilter`, signs every request in as a fixed `local-dev` user (the filter refuses to start unless `server.address` is loopback). `application-dev.properties` also disables Thymeleaf caching.
-- **Production-like local setup**: `cp env.example .env`, fill in GitHub OAuth + Postgres credentials, then `docker compose up -d --build`. This uses `application-prod.properties` and requires real GitHub OAuth credentials and a running Postgres.
+- **Production-like local setup**: `cp env.example .env`, fill in GitHub OAuth + Postgres credentials, then `docker compose up -d --build`, which builds the app image from the repo's `Dockerfile` (base images pinned by digest). This uses `application-prod.properties` and requires real GitHub OAuth credentials and a running Postgres.
 
 Either way, before first run, pull the runner image by the digest in `JavaRunnerService.DOCKER_IMAGE` (`docker pull eclipse-temurin@sha256:…`, the full command is in `readme.md`). It's a pinned `21-jdk` build; without it the first submission has to download the image and can time out. `docker ps` must work without `sudo`/elevated permissions.
 
@@ -39,7 +39,7 @@ Java 21 is the Maven-declared target (`pom.xml`), matching CI, the runner image 
 
 ### Request flow for code execution
 
-All code-execution classes live in `com.example.onlinejava.sandbox`. `SandboxController` (`POST /sandbox/run` and `POST /problems/{slug}/run`, plain-text body) does not run code directly -- it hands the source to `SandboxExecutionGateway`, which sends it to RabbitMQ and blocks (`RabbitTemplate.convertSendAndReceive`, using RabbitMQ's direct reply-to) until a reply arrives. `SandboxExecutionListener` consumes the queue on a separate thread and calls `JavaRunnerService.run()`, which:
+All code-execution classes live in `com.example.onlinejava.sandbox`. `SandboxController` (`POST /sandbox/run` and `POST /problems/{slug}/run`, plain-text body) does not run code directly. It rejects sources over `MAX_SOURCE_LENGTH` (64,000 chars, 413) refuses a second run while the user's previous one is still in flight (429), and charges one `UserRateLimiter.Action.RUN` (10 a minute, 429), then hands the source to `SandboxExecutionGateway`, which sends it to RabbitMQ and blocks (`RabbitTemplate.convertSendAndReceive`, using RabbitMQ's direct reply-to) until a reply arrives. `SandboxExecutionListener` consumes the queue on a separate thread and calls `JavaRunnerService.run()`, which:
 
 1. Takes one of `MAX_CONCURRENT_EXECUTIONS` (2) execution slots, *then* writes the source to a temp dir under `sandbox.root` as `Main.java` (submissions must define a public class `Main`). The order matters: `SandboxReaperService` deletes `java-sandbox-*` dirs older than 180 s, which is only safe because a dir never exists while its submission waits for a slot.
 2. Shells out to `docker run` via `ProcessBuilder` with a heavily locked-down container: `--network none`, `--cap-drop ALL`, `--pids-limit 32`, `--cpus 2`, `--read-only` root filesystem with only a small `tmpfs` at `/work` writable, and (in prod) `--security-opt no-new-privileges`. The source is bind-mounted read-only and copied into `/work` before `javac`/`java` run.
@@ -82,8 +82,8 @@ Every problem is a `ProblemDefinition` class (in `problem.datastructures` or `pr
   - `ImageSanitizer` sniffs the format, limits dimensions and re-encodes every image.
   - Uploads are unclaimed until a post embeds them. `OrphanAttachmentCleanup` purges unused ones after 24h.
   - Gotcha: the claim is a bulk update that clears the persistence context, so build any response *before* calling it.
-- **`ratelimit.UserRateLimiter`:** in-memory Bucket4j limits per user and action.
-- **Security headers:** `security.SecurityHeaders` defines the shared CSP, used by both profiles. A new CDN script must be from cdnjs or jsDelivr, pinned, with an SRI hash. Otherwise vendor it under `static/vendor/`.
+- **`ratelimit.UserRateLimiter`:** in-memory Bucket4j limits per user and action (posts, edits, reactions, uploads and code runs).
+- **Security headers:** `security.SecurityHeaders` defines the shared CSP, used by both profiles. A new CDN script must be from cdnjs or jsDelivr, pinned, with an SRI hash, and its versioned path (not the whole CDN) added to the CSP; bumping a CDN library's version means bumping its path there too. Otherwise vendor it under `static/vendor/`.
 - **`/api/**` and the two run endpoints (`POST /sandbox/run`, `POST /problems/*/run`) in prod:** return 401 instead of redirecting to login, because `fetch` cannot follow the cross-origin redirect to GitHub and would only report "Failed to fetch". Every state-changing `fetch` must send `csrfHeaders()` from `static/js/csrf.js`; the tokens come from the `fragments/csrf` meta fragment.
 
 ### Tests

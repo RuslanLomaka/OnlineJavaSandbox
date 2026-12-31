@@ -2,6 +2,7 @@ package com.example.onlinejava.security;
 
 import static org.hamcrest.Matchers.allOf;
 import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.not;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.oauth2Login;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
@@ -13,25 +14,33 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import com.example.onlinejava.PageController;
 import com.example.onlinejava.problem.ProblemRegistry;
+import com.example.onlinejava.ratelimit.UserRateLimiter;
 import com.example.onlinejava.sandbox.SandboxController;
 import com.example.onlinejava.sandbox.SandboxExecutionGateway;
+import com.example.onlinejava.user.AppUser;
 import com.example.onlinejava.user.AppUserLoginService;
+import com.example.onlinejava.user.AppUserPrincipal;
+import java.time.Instant;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
+import org.springframework.security.core.authority.AuthorityUtils;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.TestPropertySource;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.util.ReflectionTestUtils;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.RequestPostProcessor;
 
 /**
  * Verifies the production {@link SecurityConfig} rules: which routes are
  * public, that everything else requires an OAuth2 login, and CSRF handling.
  */
 @WebMvcTest({PageController.class, SandboxController.class})
-@Import({ProblemRegistry.class, SecurityConfig.class})
+@Import({ProblemRegistry.class, SecurityConfig.class, UserRateLimiter.class})
 @ActiveProfiles("test")
 @TestPropertySource(properties = {
     "spring.security.oauth2.client.registration.github.client-id=test-id",
@@ -122,7 +131,7 @@ class SecurityConfigTest {
   @Test
   void sandboxRunIsExemptFromCsrf() throws Exception {
     mockMvc.perform(post("/sandbox/run")
-            .with(oauth2Login())
+            .with(appUser())
             .contentType(MediaType.TEXT_PLAIN)
             .content("x"))
         .andExpect(status().isOk());
@@ -140,7 +149,7 @@ class SecurityConfigTest {
   @Test
   void problemRunSucceedsWithCsrfToken() throws Exception {
     mockMvc.perform(post("/problems/bubble-sort/run")
-            .with(oauth2Login())
+            .with(appUser())
             .with(csrf())
             .contentType(MediaType.TEXT_PLAIN)
             .content("x"))
@@ -152,8 +161,11 @@ class SecurityConfigTest {
     mockMvc.perform(get("/sandbox").with(oauth2Login()))
         .andExpect(header().string("Content-Security-Policy",
             allOf(
-                containsString(
-                    "script-src 'self' https://cdnjs.cloudflare.com https://cdn.jsdelivr.net"),
+                containsString("script-src 'self' https://cdnjs.cloudflare.com/ajax/libs/dompurify/"),
+                // Never a whole CDN origin: anyone can publish scripts there.
+                not(containsString("https://cdn.jsdelivr.net ")),
+                not(containsString("https://cdnjs.cloudflare.com ")),
+                not(containsString("https://cdnjs.cloudflare.com;")),
                 containsString("object-src 'none'"),
                 containsString("frame-ancestors 'none'"),
                 containsString("connect-src 'self'"),
@@ -162,5 +174,17 @@ class SecurityConfigTest {
                 containsString("font-src 'self' data:"))))
         .andExpect(header().string("X-Frame-Options", "DENY"))
         .andExpect(header().string("Referrer-Policy", "strict-origin-when-cross-origin"));
+  }
+
+  /**
+   * Signs in with the principal production logins produce (an
+   * {@link AppUserPrincipal}); the run endpoints need its user id for the
+   * per-user rate limit.
+   */
+  private static RequestPostProcessor appUser() {
+    final AppUser user = new AppUser("github", "1", "alice", "Alice", null, Instant.now());
+    ReflectionTestUtils.setField(user, "id", 1L);
+    return oauth2Login().oauth2User(new AppUserPrincipal(user, Map.of("login", "alice"),
+        AuthorityUtils.createAuthorityList("OAUTH2_USER")));
   }
 }

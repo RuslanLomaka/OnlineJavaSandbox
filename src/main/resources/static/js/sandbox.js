@@ -1,7 +1,7 @@
 // Sandbox page: a whole-class Java editor plus Run / Format / Reset.
 // The code is kept in this browser's localStorage so a reload doesn't lose it.
 import { createJavaEditor, editorLog } from "./editor/java-editor.js";
-import { renderConsole } from "./console-output.js";
+import { renderConsole, responseMessage } from "./console-output.js";
 
 const STARTER_CODE = `import java.util.*;
 
@@ -61,7 +61,7 @@ async function runCode() {
             headers: { "Content-Type": "text/plain;charset=UTF-8" },
             body: editor.getValue()
         });
-        showOutput(response.status === 401 ? SESSION_EXPIRED : await response.text());
+        showOutput(response.status === 401 ? SESSION_EXPIRED : await responseMessage(response));
     } catch (error) {
         showOutput("Request failed:\n" + error.message);
     } finally {

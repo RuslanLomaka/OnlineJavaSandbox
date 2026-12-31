@@ -49,7 +49,7 @@ It's deliberately unfinished and honest about it — see [Current limitations](#
 - Markdown is rendered server-side with raw HTML escaped, passed through an OWASP allowlist sanitizer, and sanitized again in the browser with DOMPurify — two independent layers, not one.
 - Screenshot uploads are format-sniffed (not trusted by file extension), size- and dimension-capped, and **re-encoded** on the server, which strips EXIF/GPS metadata and anything else hidden in the file. Unused uploads are purged after 24 hours by a scheduled job.
 - Every page ships a strict Content-Security-Policy; third-party scripts are pinned CDN versions with SRI hashes or vendored locally.
-- Posts, reactions, and uploads are all rate-limited per user (Bucket4j, backed by an in-memory Caffeine cache).
+- Posts, reactions, uploads and code runs are all rate-limited per user (Bucket4j, backed by an in-memory Caffeine cache). Each user can have only one run in flight at a time, and submitted code is capped at 64,000 characters.
 
 **Execution pipeline**
 
@@ -190,7 +190,7 @@ Security measures:
 | Stale/unused uploads | Purged automatically after 24 hours if no post embeds them |
 | IDOR (editing/deleting someone else's post) | Ownership checked server-side, never trusted from the client |
 | CSRF | Every state-changing request requires a CSRF token |
-| Abuse / spam | Posts, reactions and uploads rate-limited per user (Bucket4j) |
+| Abuse / spam | Posts, reactions, uploads and code runs rate-limited per user (Bucket4j); submissions capped at 64,000 characters |
 | General page-level XSS | Strict Content-Security-Policy on every page; third-party scripts pinned to CDN versions with SRI hashes |
 
 ## Current architecture
@@ -515,9 +515,12 @@ log line and grep for it:
 docker compose logs -f app | grep <correlation-id>
 ```
 
-RabbitMQ's management UI is available at `http://<host>:15672` (server or
-localhost) using the `RABBITMQ_USER`/`RABBITMQ_PASSWORD` from `.env` — useful
-for watching queue depth while multiple submissions run concurrently.
+RabbitMQ's management UI is available at `http://localhost:15672` using the
+`RABBITMQ_USER`/`RABBITMQ_PASSWORD` from `.env` — useful for watching queue
+depth while multiple submissions run concurrently. `compose.yaml` publishes it
+(and PostgreSQL's `5433`, RabbitMQ's `5672` and the app's `8080`, which the
+Cloudflare Tunnel reaches at `localhost:8080`) on `127.0.0.1` only, so on the
+server open it through an SSH tunnel: `ssh -L 15672:127.0.0.1:15672 <server>`.
 
 ## CI/CD
 

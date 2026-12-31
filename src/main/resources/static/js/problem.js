@@ -4,7 +4,7 @@
 // - the hint toggle, the method-body editor and Run Tests;
 // - the discussion post count next to the "Discussion" link.
 import { createJavaEditor, editorLog } from "./editor/java-editor.js";
-import { renderConsole } from "./console-output.js";
+import { renderConsole, responseMessage } from "./console-output.js";
 
 const mainContainer = document.querySelector("main[data-problem-slug]");
 const slug = mainContainer.dataset.problemSlug;
@@ -163,8 +163,7 @@ async function runTests() {
             showOutput("Your session has expired. Reload the page and sign in again.");
             return;
         }
-        const result = await response.text();
-        showOutput(response.ok ? result : `Error (${response.status}): ${result}`);
+        showOutput(await responseMessage(response));
         // A dot on the phone's Results tab when results arrive out of view.
         resultsDot.hidden = workspace.dataset.view === "results";
     } catch (error) {

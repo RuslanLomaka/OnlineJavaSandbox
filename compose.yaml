@@ -7,8 +7,13 @@ services:
     environment:
       # Always run production settings here; never rely on the default profile.
       SPRING_PROFILES_ACTIVE: prod
+    # Loopback only: the Cloudflare Tunnel (cloudflared, running natively on
+    # the host) reaches the app at http://localhost:8080, and so does the
+    # deploy's health check. Publishing on all interfaces would let clients
+    # bypass Cloudflare and send their own X-Forwarded-* headers, which the
+    # app trusts (server.forward-headers-strategy in application.properties).
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"
     depends_on:
       - postgres
     volumes:
@@ -21,8 +26,12 @@ services:
     restart: unless-stopped
     env_file:
       - .env
+    # Loopback only. Docker's published ports bypass host firewalls such as
+    # ufw, so "5433:5432" would put the database on the public internet. The
+    # app reaches it over the Compose network; for admin access use an SSH
+    # tunnel (ssh -L 5433:127.0.0.1:5433 <server>).
     ports:
-      - "5433:5432"
+      - "127.0.0.1:5433:5432"
     volumes:
       - postgres-data:/var/lib/postgresql
 
@@ -36,9 +45,12 @@ services:
     environment:
       RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
       RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD}
+    # Loopback only, for the same reason as postgres. The app uses the
+    # Compose network; dev mode (app run directly on the host) connects to
+    # 127.0.0.1:5672; the management UI is reached with an SSH tunnel.
     ports:
-      - 5672:5672
-      - 15672:15672
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
     configs:
       - source: rabbitmq-plugins
         target: /etc/rabbitmq/enabled_plugins
