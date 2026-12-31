@@ -166,6 +166,8 @@ body.workspace-page {
 
 .pane-divider {
     position: relative;
+    padding: 0;
+    border: 0;
     background: #2a2a2a;
     cursor: col-resize;
     touch-action: none; /* pointer events instead of scrolling while dragging */

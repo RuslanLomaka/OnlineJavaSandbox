@@ -48,9 +48,9 @@
     <table class="theory-table">
         <thead><tr><th>Approach</th><th>Time</th><th>Space</th></tr></thead>
         <tbody>
-            <tr><td>Sort, take index n − k</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mi>log</mi><mi>n</mi><mo stretchy="false">)</mo></math></td><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math>–<math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math></td></tr>
-            <tr><td>Min-heap of size k</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mi>log</mi><mi>k</mi><mo stretchy="false">)</mo></math></td><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></math></td></tr>
-            <tr><td>Quickselect</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math> on average, O(n²) worst</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math></td></tr>
+            <tr><th scope="row">Sort, take index n − k</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mi>log</mi><mi>n</mi><mo stretchy="false">)</mo></math></td><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math>–<math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math></td></tr>
+            <tr><th scope="row">Min-heap of size k</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mi>log</mi><mi>k</mi><mo stretchy="false">)</mo></math></td><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></math></td></tr>
+            <tr><th scope="row">Quickselect</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math> on average, O(n²) worst</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math></td></tr>
         </tbody>
     </table>
     <p>For small k the heap wins clearly: with n = 10<sup>6</sup> and k = 10, log k ≈ 3.3 versus log n ≈ 20.

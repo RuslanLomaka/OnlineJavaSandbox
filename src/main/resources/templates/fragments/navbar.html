@@ -88,6 +88,7 @@
             class="palette"
             aria-label="Search problems">
         <div class="palette-box">
+            <label for="paletteInput" class="sr-only">Search problems, topics and pages</label>
             <input id="paletteInput"
                    class="palette-input"
                    type="search"
@@ -105,6 +106,7 @@
                     <a th:href="@{${item.path}}"
                        class="palette-item"
                        role="option"
+                       aria-selected="false"
                        th:attr="data-search=${item.title + ' ' + item.topic + ' ' + item.difficulty}">
                         <span class="palette-item-title" th:text="${item.title}">Binary Search</span>
                         <span class="palette-item-meta" th:text="${item.topic}">Searching</span>
@@ -118,6 +120,7 @@
                         <a th:href="@{${topic.path}}"
                            class="palette-item"
                            role="option"
+                       aria-selected="false"
                            th:attr="data-search=${topic.title + ' ' + section.title + ' topic'}">
                             <span class="palette-item-title" th:text="${topic.title}">Sorting</span>
                             <span class="palette-item-meta" th:text="${section.title}">Algorithms</span>
@@ -126,14 +129,16 @@
                     </li>
                 </th:block>
                 <li role="presentation">
-                    <a th:href="@{/sandbox}" class="palette-item" role="option" data-search="sandbox playground run java">
+                    <a th:href="@{/sandbox}" class="palette-item" role="option"
+                       aria-selected="false" data-search="sandbox playground run java">
                         <span class="palette-item-title">Sandbox</span>
                         <span class="palette-item-meta">Run any Java code</span>
                         <span class="palette-chip">page</span>
                     </a>
                 </li>
                 <li role="presentation">
-                    <a th:href="@{/problems}" class="palette-item" role="option" data-search="all problems overview list">
+                    <a th:href="@{/problems}" class="palette-item" role="option"
+                       aria-selected="false" data-search="all problems overview list">
                         <span class="palette-item-title">All problems</span>
                         <span class="palette-item-meta">Overview</span>
                         <span class="palette-chip">page</span>
