@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Reverse Linked List</title></head>
+<body>
+<!--
+    Theory tab for the Reverse Linked List problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [["1","0"]] as an inline expression. Math is native MathML; the animation is the
+    "reverse-linked-list" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Walk the list once and turn every <code>next</code> arrow around. You need three
+        references: <code>prev</code> (the reversed part), <code>curr</code> (the node being
+        turned) and <code>next</code> (saved first, because turning the arrow loses it).
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="reverse-linked-list" data-viz-title="Reversing 1 → 2 → 3 → 4 → 5"></div>
+
+    <h2>The math</h2>
+
+    <h3>The invariant</h3>
+    <p>Before each step, the list is split into two well-formed lists:</p>
+    <div class="theory-math">
+        <math display="block">
+            <mrow>
+                <munder><munder accentunder="true"><mrow><mi>prev</mi><mo>→</mo><mo>…</mo><mo>→</mo><msub><mi>v</mi><mn>1</mn></msub><mo>→</mo><mi>null</mi></mrow><mo>⏟</mo></munder><mtext>already reversed</mtext></munder>
+                <mspace width="1.5em"></mspace>
+                <munder><munder accentunder="true"><mrow><mi>curr</mi><mo>→</mo><mo>…</mo><mo>→</mo><msub><mi>v</mi><mi>n</mi></msub><mo>→</mo><mi>null</mi></mrow><mo>⏟</mo></munder><mtext>still original</mtext></munder>
+            </mrow>
+        </math>
+        <p>One step moves the first node of the right list to the front of the left list. When curr is null,
+            the left list is everything, reversed, and prev is its head.</p>
+    </div>
+
+    <h3>One step, in order</h3>
+    <ol>
+        <li><code>next = curr.next</code>: remember the rest of the original list.</li>
+        <li><code>curr.next = prev</code>: turn the arrow around.</li>
+        <li><code>prev = curr</code>, then <code>curr = next</code>: both lists change by one node.</li>
+    </ol>
+    <p>Swap steps 1 and 2 and the rest of the list is lost: nothing points to it any more.</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><td>Time</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math>: each node is visited once.</td></tr>
+            <tr><td>Extra space</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math> iteratively. A recursive version uses O(n) stack.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Building new nodes</strong>: the result looks right, but the task (and the hidden tests) require re-pointing the existing nodes.</li>
+            <li><strong>Forgetting head.next = null</strong>: the old head still points at the second node, creating a two-node cycle.</li>
+            <li><strong>Returning head</strong> instead of prev: after the loop, head is the tail.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

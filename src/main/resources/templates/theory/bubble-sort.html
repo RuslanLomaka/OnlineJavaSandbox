@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Bubble Sort</title></head>
+<body>
+<!--
+    Theory tab for the Bubble Sort problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [["1","0"]] as an inline expression. Math is native MathML; the animation is the
+    "bubble-sort" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Walk through the array comparing neighbours, and swap any pair that is in the wrong
+        order. After one full pass the largest value has "bubbled" to the end. Repeat on the
+        unsorted part until nothing moves.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="bubble-sort" data-viz-title="Bubble sort of 5, 1, 4, 2, 8"></div>
+
+    <h2>The math</h2>
+
+    <h3>The invariant</h3>
+    <p>After pass <em>p</em> (counting from 1), the last <em>p</em> positions hold the
+        <em>p</em> largest values in their final order:</p>
+    <div class="theory-math">
+        <math display="block">
+            <mrow>
+                <mi>a</mi><mo stretchy="false">[</mo><mi>n</mi><mo>−</mo><mi>p</mi><mo>…</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">]</mo>
+                <mtext>&#160;is sorted, and&#160;</mtext>
+                <mi>a</mi><mo stretchy="false">[</mo><mi>i</mi><mo stretchy="false">]</mo><mo>≤</mo>
+                <mi>a</mi><mo stretchy="false">[</mo><mi>n</mi><mo>−</mo><mi>p</mi><mo stretchy="false">]</mo>
+                <mtext>&#160;for every&#160;</mtext><mi>i</mi><mo>&lt;</mo><mi>n</mi><mo>−</mo><mi>p</mi>
+            </mrow>
+        </math>
+        <p>So pass p only has to look at the first n − p elements: the inner loop gets shorter each time.</p>
+    </div>
+
+    <h3>Counting comparisons</h3>
+    <p>Pass 1 compares n − 1 pairs, pass 2 compares n − 2, and so on down to 1:</p>
+    <div class="theory-math">
+        <math display="block">
+            <mrow>
+                <munderover><mo>∑</mo><mrow><mi>p</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></munderover>
+                <mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>p</mi><mo stretchy="false">)</mo>
+                <mo>=</mo>
+                <mfrac><mrow><mi>n</mi><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mn>2</mn></mfrac>
+                <mo>∈</mo><math><mi>O</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false">)</mo></math>
+            </mrow>
+        </math>
+        <p>For n = 1,000 that is 499,500 comparisons. Doubling n roughly quadruples the work.</p>
+    </div>
+
+    <h3>Counting swaps</h3>
+    <p>
+        A pair (i, j) with i &lt; j and a[i] &gt; a[j] is called an <strong>inversion</strong>.
+        Each swap of neighbours fixes exactly one inversion, so the number of swaps equals the
+        number of inversions: 0 for a sorted array, n(n − 1)/2 for a reversed one.
+    </p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><td>Worst / average time</td><td><math><mi>O</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false">)</mo></math></td></tr>
+            <tr><td>Best time</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math> if you stop after a pass without swaps (already sorted input).</td></tr>
+            <tr><td>Extra space</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math>: sorts in place.</td></tr>
+            <tr><td>Stable?</td><td>Yes: equal values are never swapped, so they keep their order.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Only one pass.</strong> One pass places only the largest value; a reversed array needs n − 1 passes.</li>
+            <li><strong>Inner loop too short</strong> (for example <code>j &lt; n − i − 2</code>) leaves the last unsorted pair unchecked.</li>
+            <li><strong>Swapping on &gt;=</strong> makes the sort unstable and does useless swaps of equal values.</li>
+            <li><strong>Arrays.sort or another built-in sort</strong> is rejected by the hidden tests: the point is to write the passes yourself.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

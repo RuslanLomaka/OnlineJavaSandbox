@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Binary Search</title></head>
+<body>
+<!--
+    Theory tab for the Binary Search problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [["1","0"]] as an inline expression. Math is native MathML; the animation is the
+    "binary-search" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        In a sorted array, one comparison with the middle element tells you which half
+        the target <em>cannot</em> be in. Throw that half away and repeat: the search range
+        halves every step.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="binary-search" data-viz-title="Binary search for 23"></div>
+
+    <h2>The math</h2>
+
+    <h3>The invariant</h3>
+    <p>
+        Keep two indexes, <code>lo</code> and <code>hi</code>. The rule that never changes
+        (the <strong>invariant</strong>) is: if the target is in the array at all, it is
+        somewhere in <code>numbers[lo..hi]</code>.
+    </p>
+    <div class="theory-math">
+        <math display="block">
+            <mrow>
+                <mi>target</mi><mo>∈</mo><mi>numbers</mi>
+                <mo>⇒</mo>
+                <mi>target</mi><mo>∈</mo>
+                <mi>numbers</mi><mo stretchy="false">[</mo><mi>lo</mi><mo>…</mo><mi>hi</mi><mo stretchy="false">]</mo>
+            </mrow>
+        </math>
+        <p>True at the start (lo = 0, hi = n − 1) and kept true by every step.</p>
+    </div>
+
+    <h3>Choosing the middle</h3>
+    <div class="theory-math">
+        <math display="block">
+            <mrow>
+                <mi>mid</mi><mo>=</mo><mi>lo</mi><mo>+</mo>
+                <mrow><mo>⌊</mo><mfrac><mrow><mi>hi</mi><mo>−</mo><mi>lo</mi></mrow><mn>2</mn></mfrac><mo>⌋</mo></mrow>
+            </mrow>
+        </math>
+        <p>
+            Same value as (lo + hi) / 2, but lo + hi can overflow an <code>int</code> when both
+            are above 2<sup>30</sup>; hi − lo never does.
+        </p>
+    </div>
+
+    <h3>Why it takes about log₂ n steps</h3>
+    <p>
+        After each comparison the range keeps at most half of its elements. Starting from
+        <em>n</em> elements, after <em>k</em> steps at most
+        <math><mfrac><mi>n</mi><msup><mn>2</mn><mi>k</mi></msup></mfrac></math>
+        are left. The search ends when one element or none is left:
+    </p>
+    <div class="theory-math">
+        <math display="block">
+            <mrow>
+                <mfrac><mi>n</mi><msup><mn>2</mn><mi>k</mi></msup></mfrac><mo>≤</mo><mn>1</mn>
+                <mspace width="0.6em"></mspace><mo>⟺</mo><mspace width="0.6em"></mspace>
+                <msup><mn>2</mn><mi>k</mi></msup><mo>≥</mo><mi>n</mi>
+                <mspace width="0.6em"></mspace><mo>⟺</mo><mspace width="0.6em"></mspace>
+                <mi>k</mi><mo>≥</mo><msub><mi>log</mi><mn>2</mn></msub><mi>n</mi>
+            </mrow>
+        </math>
+        <p>
+            So at most ⌊log₂ n⌋ + 1 comparisons. For a million elements that is 20;
+            a linear scan may need 1,000,000.
+        </p>
+    </div>
+
+    <table class="theory-table">
+        <thead><tr><th>n</th><th>Linear search (worst)</th><th>Binary search (worst)</th></tr></thead>
+        <tbody>
+            <tr><td>16</td><td>16</td><td>5</td></tr>
+            <tr><td>1,000</td><td>1,000</td><td>10</td></tr>
+            <tr><td>1,000,000</td><td>1,000,000</td><td>20</td></tr>
+            <tr><td>1,000,000,000</td><td>1,000,000,000</td><td>30</td></tr>
+        </tbody>
+    </table>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><td>Time</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>log</mi><mi>n</mi><mo stretchy="false">)</mo></math>: the range halves each step.</td></tr>
+            <tr><td>Extra space</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math>: just lo, hi and mid.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>hi = numbers.length</strong> with a <code>lo &lt;= hi</code> loop reads one past the end (and crashes on an empty array).</li>
+            <li><strong>while (lo &lt; hi)</strong> with <code>hi = mid − 1</code> stops one step early and misses a target in the last remaining slot.</li>
+            <li><strong>lo = mid</strong> instead of <code>mid + 1</code> can loop forever when two elements are left.</li>
+            <li><strong>A plain loop over the array</strong> gives the right answers, but the hidden tests time 200,000 lookups and a linear search is far too slow.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

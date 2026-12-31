@@ -11,152 +11,234 @@
     <link rel="stylesheet" th:href="@{/css/site.css}">
     <link rel="stylesheet" th:href="@{/css/editor.css}">
 
-    <!-- Loads the generic problem-page styling. -->
-    <link rel="stylesheet"
-          th:href="@{/css/problem.css}">
+    <!-- Problem workspace layout, and the Theory tab with its step player. -->
+    <link rel="stylesheet" th:href="@{/css/problem.css}">
+    <link rel="stylesheet" th:href="@{/css/theory.css}">
 
     <title th:text="${problem.title}">Problem</title>
 </head>
 
-<body>
+<!--
+    The problem page is a workspace that fills the window, like an IDE: the
+    page itself never scrolls. Each pane scrolls on its own, so the mouse
+    wheel or a swipe always moves the pane under it (problem.css).
+
+    Desktop: the problem (Description / Theory tabs) on the left, the editor
+    and test results on the right, with a draggable divider between them.
+    Phone: one view at a time, picked with the bottom tab bar
+    (Problem / Theory / Code / Results); problem.js sets data-view on <main>.
+-->
+<body class="workspace-page">
 
 <div th:replace="~{fragments/navbar :: navbar}"></div>
 
 <!-- Stores the current problem slug for the problem-page JavaScript. -->
-<main class="container"
+<main class="workspace"
+      id="workspace"
+      data-view="problem"
       th:attr="data-problem-slug=${problem.slug}">
 
-    <div class="problem-layout">
+    <!-- ==================== LEFT: PROBLEM ==================== -->
+    <section class="pane pane-problem" aria-label="Problem">
 
-        <!-- ==================== LEFT: PROBLEM ==================== -->
-        <section class="problem-description">
-
-            <!-- Displays problem metadata. -->
-            <div class="problem-meta">
-                <span th:text="${problem.difficulty}"></span>
-                <a th:href="@{${problem.topic.path()}}"
-                   th:text="${problem.topic.section().title()} + ' › ' + ${problem.topic.title()}">Topic</a>
+        <!-- Description / Theory tabs, the discussion link and previous/next. -->
+        <div class="pane-tabs">
+            <div class="pane-tablist" role="tablist" aria-label="Problem views">
+                <button type="button" role="tab" class="pane-tab"
+                        id="tabDescription" aria-controls="panelDescription"
+                        aria-selected="true">Description</button>
+                <button type="button" role="tab" class="pane-tab"
+                        id="tabTheory" aria-controls="panelTheory"
+                        aria-selected="false" tabindex="-1">Theory</button>
             </div>
-
-            <!-- Displays the problem title. -->
-            <h1 th:text="${problem.title}"></h1>
 
             <!-- Link to the problem's discussion; problem.js adds the post count. -->
             <a id="discussionLink"
-               class="discussion-link"
-               th:href="@{${problem.path} + '/discussion'}">
-                💬 Discussion
-            </a>
+               class="pane-tab-link"
+               th:href="@{${problem.path} + '/discussion'}">💬 Discussion</a>
 
-            <!-- Displays the problem description. -->
-            <p th:text="${problem.description}"></p>
+            <!-- Previous / next problem in site order (PageController). -->
+            <nav class="problem-stepper" aria-label="Other problems">
+                <a th:if="${previousProblem != null}"
+                   th:href="@{${previousProblem.path}}"
+                   th:title="'Previous: ' + ${previousProblem.title}"
+                   th:aria-label="'Previous problem: ' + ${previousProblem.title}"
+                   rel="prev">‹</a>
+                <span th:if="${previousProblem == null}" aria-hidden="true" class="stepper-off">‹</span>
+                <a th:if="${nextProblem != null}"
+                   th:href="@{${nextProblem.path}}"
+                   th:title="'Next: ' + ${nextProblem.title}"
+                   th:aria-label="'Next problem: ' + ${nextProblem.title}"
+                   rel="next">›</a>
+                <span th:if="${nextProblem == null}" aria-hidden="true" class="stepper-off">›</span>
+            </nav>
+        </div>
 
-            <h2>Requirements</h2>
+        <!-- The only scrolling part of the left pane. -->
+        <div class="pane-scroll" id="problemScroll">
 
-            <!-- Displays all problem requirements. -->
-            <ul>
-                <li th:each="requirement : ${problem.requirements}"
-                    th:text="${requirement}">
-                </li>
-            </ul>
+            <div role="tabpanel"
+                 id="panelDescription"
+                 class="problem-description"
+                 aria-labelledby="tabDescription">
 
-            <h2>Examples</h2>
+                <!-- Displays problem metadata. -->
+                <div class="problem-meta">
+                    <span th:text="${problem.difficulty}"></span>
+                    <a th:href="@{${problem.topic.path()}}"
+                       th:text="${problem.topic.section().title()} + ' › ' + ${problem.topic.title()}">Topic</a>
+                </div>
 
-            <!-- Displays each problem example as a separate card. -->
-            <div class="examples-container">
+                <!-- Displays the problem title. -->
+                <h1 th:text="${problem.title}"></h1>
 
-                <div th:each="example, stat : ${problem.examples}"
-                     class="example">
+                <!-- Displays the problem description. -->
+                <p th:text="${problem.description}"></p>
 
-                    <div class="example-title"
-                         th:text="'Example ' + ${stat.count}">
-                    </div>
+                <!-- Points beginners at the theory before they start. -->
+                <p class="theory-nudge">
+                    New to this idea? Open the
+                    <button type="button" class="link-button" data-open-tab="tabTheory">Theory tab</button>:
+                    it explains the math and animates the algorithm step by step.
+                </p>
 
-                    <div class="example-content"
-                         th:text="${example}">
+                <h2>Requirements</h2>
+
+                <!-- Displays all problem requirements. -->
+                <ul>
+                    <li th:each="requirement : ${problem.requirements}"
+                        th:text="${requirement}">
+                    </li>
+                </ul>
+
+                <h2>Examples</h2>
+
+                <!-- Displays each problem example as a separate card. -->
+                <div class="examples-container">
+
+                    <div th:each="example, stat : ${problem.examples}"
+                         class="example">
+
+                        <div class="example-title"
+                             th:text="'Example ' + ${stat.count}">
+                        </div>
+
+                        <div class="example-content"
+                             th:text="${example}">
+                        </div>
+
                     </div>
 
                 </div>
 
-            </div>
-
-            <!-- Shows the hint only when clicked. -->
-            <button id="hintButton"
-                    type="button">
-                Show Hint
-            </button>
-
-            <!-- Displays the problem hint. -->
-            <p id="hintText"
-               th:text="${problem.hint}"
-               style="display: none;">
-            </p>
-
-        </section>
-
-
-        <!-- ==================== RIGHT: CODE EDITOR ==================== -->
-        <section class="solution-area">
-
-            <!-- Displays the Java version used by the editor. -->
-            <div class="editor-toolbar">
-
-                <div class="language-selector">
-                    <span>Java</span>
-                    <span class="language-version">(21)</span>
-                </div>
-
-            </div>
-
-            <!-- Displays the method signature required for the problem. -->
-            <div class="method-header">
-                <span th:text="${problem.methodSignature}"></span>
-                <span class="method-opening-brace">{</span>
-            </div>
-
-            <!-- Monaco editor for the method body (see /js/editor/java-editor.js). -->
-            <div id="solutionEditor"
-                 class="code-editor problem-editor"
-                 th:attr="data-starter-code=${problem.starterCode}">
-                <p class="editor-loading">Loading editor…</p>
-            </div>
-            <div id="editorStatus" class="editor-status"></div>
-
-            <!-- Execution controls. -->
-            <div class="execution-bar">
-
-                <button id="runTestsButton"
-                        type="button"
-                        class="run-tests-button">
-                    Run Tests
+                <!-- Shows the hint only when clicked. -->
+                <button id="hintButton"
+                        type="button">
+                    Show Hint
                 </button>
 
+                <!-- Displays the problem hint. -->
+                <p id="hintText"
+                   th:text="${problem.hint}"
+                   hidden>
+                </p>
+
+            </div>
+
+            <!--
+                The problem's theory: templates/theory/{slug}.html, fragment
+                "theory". Every problem must have one (ProblemTheoryTest).
+            -->
+            <div role="tabpanel"
+                 id="panelTheory"
+                 class="problem-theory"
+                 aria-labelledby="tabTheory"
+                 hidden>
+                <th:block th:replace="~{theory/__${problem.slug}__ :: theory}"></th:block>
+            </div>
+
+            <!-- The legal links stay reachable inside the scrolling pane. -->
+            <footer th:replace="~{fragments/footer :: footer}"></footer>
+        </div>
+
+    </section>
+
+    <!-- Drag (or focus and use the arrow keys) to resize the two panes. -->
+    <div class="pane-divider"
+         id="paneDivider"
+         role="separator"
+         tabindex="0"
+         aria-orientation="vertical"
+         aria-label="Resize the problem and editor panes"
+         aria-controls="workspace"
+         aria-valuemin="25"
+         aria-valuemax="70"
+         aria-valuenow="42"></div>
+
+    <!-- ==================== RIGHT: CODE EDITOR ==================== -->
+    <section class="pane pane-code" aria-label="Solution">
+
+        <!-- Language, then the actions, always in view at the top. -->
+        <div class="editor-toolbar">
+
+            <div class="language-selector">
+                <span>Java</span>
+                <span class="language-version">(21)</span>
+            </div>
+
+            <div class="execution-bar">
                 <button id="formatButton"
                         type="button"
                         class="editor-button">
                     Format
                 </button>
 
+                <button id="runTestsButton"
+                        type="button"
+                        class="run-tests-button">
+                    Run Tests
+                </button>
             </div>
 
-            <!-- Test results, terminal style (coloured by /js/console-output.js). -->
-            <section class="terminal terminal-docked" aria-label="Test results">
-                <div class="terminal-header">
-                    <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                    <span class="terminal-title">Test Results</span>
-                    <span id="testStatus" class="terminal-status"></span>
-                </div>
-                <pre id="testConsole" class="terminal-body" aria-live="polite"><span class="console-line console-meta">Waiting for your solution...</span></pre>
-            </section>
+        </div>
 
+        <!-- Displays the method signature required for the problem. -->
+        <div class="method-header">
+            <span th:text="${problem.methodSignature}"></span>
+            <span class="method-opening-brace">{</span>
+        </div>
+
+        <!-- Monaco editor for the method body (see /js/editor/java-editor.js). -->
+        <div id="solutionEditor"
+             class="code-editor problem-editor"
+             th:attr="data-starter-code=${problem.starterCode}">
+            <p class="editor-loading">Loading editor…</p>
+        </div>
+        <div id="editorStatus" class="editor-status"></div>
+
+        <!-- Test results, terminal style (coloured by /js/console-output.js). -->
+        <section class="terminal terminal-docked" aria-label="Test results">
+            <div class="terminal-header">
+                <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="terminal-title">Test Results</span>
+                <span id="testStatus" class="terminal-status"></span>
+            </div>
+            <pre id="testConsole" class="terminal-body" aria-live="polite"><span class="console-line console-meta">Waiting for your solution...</span></pre>
         </section>
 
-    </div>
+    </section>
 
 </main>
 
-
-<footer th:replace="~{fragments/footer :: footer}"></footer>
+<!-- Phone only (problem.css): picks which view fills the screen. -->
+<nav class="mobile-tabs" aria-label="Workspace views">
+    <button type="button" data-view="problem" aria-pressed="true">Problem</button>
+    <button type="button" data-view="theory" aria-pressed="false">Theory</button>
+    <button type="button" data-view="code" aria-pressed="false">Code</button>
+    <button type="button" data-view="results" aria-pressed="false">
+        Results<span class="mobile-tab-dot" id="resultsDot" hidden></span>
+    </button>
+</nav>
 
 <!-- Monaco's AMD loader (vendored; see scripts/vendor-monaco.sh). -->
 <script th:src="@{/vendor/monaco-editor-0.56.0/min/vs/loader.js}"></script>
@@ -164,8 +246,11 @@
 <!-- Supplies csrfHeaders() for the Run Tests request. -->
 <script th:src="@{/js/csrf.js}"></script>
 
-<!-- Generic problem-page JavaScript. -->
+<!-- Generic problem-page JavaScript: tabs, divider, editor, Run Tests. -->
 <script type="module" th:src="@{/js/problem.js}"></script>
+
+<!-- Step-through animations in the Theory tab (data-viz elements). -->
+<script type="module" th:src="@{/js/theory/viz-player.js}"></script>
 
 </body>
 </html>

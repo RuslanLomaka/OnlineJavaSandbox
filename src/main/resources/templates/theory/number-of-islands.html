@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Number of Islands</title></head>
+<body>
+<!--
+    Theory tab for the Number of Islands problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [["1","0"]] as an inline expression. Math is native MathML; the animation is the
+    "number-of-islands" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Scan the grid. Each time you find land that is not part of a known island, you have found
+        a new island: count it, then "flood" it, marking every land cell you can reach by moving
+        up, down, left or right. Flooded cells are never counted again.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="number-of-islands" data-viz-title="Counting islands with flood fill"></div>
+
+    <h2>The math</h2>
+
+    <h3>The grid is a graph</h3>
+    <p>Each land cell is a vertex, and two land cells are joined by an edge when they share a side.
+        An island is then a <strong>connected component</strong>, and the task is to count components.</p>
+    <div class="theory-math">
+        <math display="block">
+            <mrow>
+                <mo stretchy="false">(</mo><mi>r</mi><mo>,</mo><mi>c</mi><mo stretchy="false">)</mo><mo>∼</mo>
+                <mo stretchy="false">(</mo><mi>r</mi><mo>±</mo><mn>1</mn><mo>,</mo><mi>c</mi><mo stretchy="false">)</mo>
+                <mo>,</mo><mspace width="0.4em"></mspace>
+                <mo stretchy="false">(</mo><mi>r</mi><mo>,</mo><mi>c</mi><mo>±</mo><mn>1</mn><mo stretchy="false">)</mo>
+                <mspace width="1.5em"></mspace>
+                <mi>V</mi><mo>≤</mo><mi>m</mi><mi>n</mi><mo>,</mo><mspace width="0.6em"></mspace>
+                <mi>E</mi><mo>≤</mo><mn>2</mn><mi>m</mi><mi>n</mi>
+            </mrow>
+        </math>
+        <p>Four neighbours only: diagonal cells are not connected, so [["1","0"],["0","1"]] is two islands.</p>
+    </div>
+
+    <h3>Why each island is counted exactly once</h3>
+    <p>The flood fill (depth-first or breadth-first) from a cell marks its whole component before the scan
+        moves on. Later cells of the same island are already marked, so they never start a new count; a cell
+        of a different island cannot be reached, so it is still unmarked when the scan gets there.</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><td>Time</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>m</mi><mo>×</mo><mi>n</mi><mo stretchy="false">)</mo></math>: every cell is scanned once and flooded at most once, and each has at most 4 neighbours to check.</td></tr>
+            <tr><td>Extra space</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>m</mi><mo>×</mo><mi>n</mi><mo stretchy="false">)</mo></math> in the worst case for the recursion stack or the queue (a grid that is all land). Marking cells in the grid itself ('1' → '0') saves a separate visited array.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Eight directions</strong>: diagonals do not connect land.</li>
+            <li><strong>Only looking right and down</strong>: misses islands that bend back up or left (one hidden test is shaped like that).</li>
+            <li><strong>Not marking cells</strong> before or as you visit them: the flood fill revisits cells forever.</li>
+            <li><strong>Index checks after the access</strong>: test the bounds before reading <code>grid[r][c]</code>.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

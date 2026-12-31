@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Longest Substring Without Repeating Characters</title></head>
+<body>
+<!--
+    Theory tab for the Longest Substring Without Repeating Characters problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [["1","0"]] as an inline expression. Math is native MathML; the animation is the
+    "longest-unique-substring" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Slide a window over the string. Grow it on the right one character at a time. When the
+        new character is already inside the window, jump the left edge just past its previous
+        position. The window never contains a repeat, and the longest one seen is the answer.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="longest-unique-substring" data-viz-title="Sliding window over abcabcbb"></div>
+    <div class="viz" data-viz="longest-unique-substring" data-viz-input='{"text": "abba"}' data-viz-title="Why left must never move backwards: abba"></div>
+
+    <h2>The math</h2>
+
+    <h3>The invariant</h3>
+    <p>After handling index r, the window [left, r] has no repeated characters, and it is the
+        longest such window that ends at r:</p>
+    <div class="theory-math">
+        <math display="block">
+            <mrow>
+                <mi>left</mi><mo>=</mo>
+                <mi>max</mi><mo stretchy="false">(</mo>
+                <mi>left</mi><mo>,</mo>
+                <mi>last</mi><mo stretchy="false">[</mo><msub><mi>s</mi><mi>r</mi></msub><mo stretchy="false">]</mo><mo>+</mo><mn>1</mn>
+                <mo stretchy="false">)</mo>
+                <mspace width="1.5em"></mspace>
+                <mi>best</mi><mo>=</mo><mi>max</mi><mo stretchy="false">(</mo><mi>best</mi><mo>,</mo><mi>r</mi><mo>−</mo><mi>left</mi><mo>+</mo><mn>1</mn><mo stretchy="false">)</mo>
+            </mrow>
+        </math>
+        <p>last[c] is the most recent index of c. The max matters: in "abba", when the second a arrives, its
+            last index (0) is left of the window already, and left must stay at 2.</p>
+    </div>
+
+    <h3>Why it is linear</h3>
+    <p>
+        Both edges only move right. r takes n steps, and left can move at most n positions in
+        total, so the work is at most 2n steps however the jumps fall. Trying every substring
+        instead is n(n + 1)/2 substrings, each needing a repeat check: O(n²) or worse.
+    </p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><td>Time</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math> with a hash map (expected O(1) per lookup).</td></tr>
+            <tr><td>Extra space</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>min</mi><mo stretchy='false'>(</mo><mi>n</mi><mo>,</mo><mi>k</mi><mo stretchy='false'>)</mo><mo stretchy="false">)</mo></math>, where k is the number of different characters.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>left = last[c] + 1 without the max</strong> moves the window backwards on inputs like "abba" or "tmmzuxt".</li>
+            <li><strong>Clearing the window on a repeat</strong> throws away characters that are still valid ("abaca" → 3, not 2).</li>
+            <li><strong>Forgetting null</strong>: the requirements say null and "" both return 0.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

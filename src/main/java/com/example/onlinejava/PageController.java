@@ -4,9 +4,11 @@ import com.example.onlinejava.problem.Problem;
 import com.example.onlinejava.problem.ProblemRegistry;
 import com.example.onlinejava.problem.Topic;
 import java.util.Arrays;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.IntStream;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -110,6 +112,10 @@ public class PageController {
   /**
    * Displays a registered problem, redirecting old URLs to the canonical one.
    *
+   * <p>The model also carries {@code previousProblem} and {@code nextProblem}
+   * (site order, see {@link ProblemRegistry#problemsInOrder()}); each is
+   * {@code null} at the ends of the list.
+   *
    * @param topicSlug topic slug from the URL (or an old category name)
    * @param slug problem slug
    * @return the generic problem page, or a 301 redirect
@@ -125,6 +131,18 @@ public class PageController {
     if (!problem.getTopic().slug().equals(topicSlug)) {
       return Redirects.permanent(problem.getPath());
     }
-    return new ModelAndView("problem", Map.of("problem", problem));
+    final List<Problem> ordered = problemRegistry.problemsInOrder();
+    // Matched by slug: getProblem() builds a new Problem on every call and
+    // Problem has no equals(), so indexOf() would never find it.
+    final int index = IntStream.range(0, ordered.size())
+        .filter(i -> ordered.get(i).getSlug().equals(problem.getSlug()))
+        .findFirst()
+        .orElse(-1);
+    final Map<String, Object> model = new HashMap<>();
+    model.put("problem", problem);
+    model.put("previousProblem", index > 0 ? ordered.get(index - 1) : null);
+    model.put("nextProblem", index >= 0 && index < ordered.size() - 1
+        ? ordered.get(index + 1) : null);
+    return new ModelAndView("problem", model);
   }
 }

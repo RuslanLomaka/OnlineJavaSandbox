@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Kth Largest Element</title></head>
+<body>
+<!--
+    Theory tab for the Kth Largest Element problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [["1","0"]] as an inline expression. Math is native MathML; the animation is the
+    "kth-largest-element" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Keep only the k largest values seen so far, in a <strong>min-heap</strong>. Its top is the
+        smallest of those k, so whenever the heap grows past k, the top is the one value that
+        can no longer be among the k largest: remove it. At the end the top is the answer.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="kth-largest-element" data-viz-title="2nd largest of 3, 2, 1, 5, 6, 4 with a min-heap"></div>
+
+    <h2>The math</h2>
+
+    <h3>What a min-heap is</h3>
+    <p>A complete binary tree stored in an array, where every parent is at most its children:</p>
+    <div class="theory-math">
+        <math display="block">
+            <mrow>
+                <mi>h</mi><mo stretchy="false">[</mo><mi>i</mi><mo stretchy="false">]</mo><mo>≤</mo>
+                <mi>h</mi><mo stretchy="false">[</mo><mn>2</mn><mi>i</mi><mo>+</mo><mn>1</mn><mo stretchy="false">]</mo>
+                <mspace width="1em"></mspace>
+                <mi>h</mi><mo stretchy="false">[</mo><mi>i</mi><mo stretchy="false">]</mo><mo>≤</mo>
+                <mi>h</mi><mo stretchy="false">[</mo><mn>2</mn><mi>i</mi><mo>+</mo><mn>2</mn><mo stretchy="false">]</mo>
+            </mrow>
+        </math>
+        <p>So h[0] is the minimum. A tree with k nodes has height ⌊log₂ k⌋, and adding or removing moves a
+            value along one root-to-leaf path: O(log k). Java's <code>PriorityQueue</code> is exactly this.</p>
+    </div>
+
+    <h3>Why the top is the answer</h3>
+    <p>Invariant: after reading i values, the heap holds the min(i, k) largest of them. When the heap has
+        k + 1 values, its minimum is smaller than k others, so it is not among the k largest and can go.
+        At the end the heap holds the k largest values, and the smallest of those is, by definition,
+        the k-th largest.</p>
+
+    <h3>Comparing the options</h3>
+    <table class="theory-table">
+        <thead><tr><th>Approach</th><th>Time</th><th>Space</th></tr></thead>
+        <tbody>
+            <tr><td>Sort, take index n − k</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mi>log</mi><mi>n</mi><mo stretchy="false">)</mo></math></td><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math>–<math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math></td></tr>
+            <tr><td>Min-heap of size k</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mi>log</mi><mi>k</mi><mo stretchy="false">)</mo></math></td><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></math></td></tr>
+            <tr><td>Quickselect</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math> on average, O(n²) worst</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math></td></tr>
+        </tbody>
+    </table>
+    <p>For small k the heap wins clearly: with n = 10<sup>6</sup> and k = 10, log k ≈ 3.3 versus log n ≈ 20.
+        It also works on a stream, where you never have all values at once.</p>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>A max-heap of everything</strong> works but costs O(n log n) and O(n) space, missing the point.</li>
+            <li><strong>Removing duplicates</strong>: [3, 3, 2], k = 2 is 3. Every copy counts on its own.</li>
+            <li><strong>Off by one on the heap size</strong>: keep exactly k values, removing as soon as there are k + 1.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

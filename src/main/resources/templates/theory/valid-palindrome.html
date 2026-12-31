@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Valid Palindrome</title></head>
+<body>
+<!--
+    Theory tab for the Valid Palindrome problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [["1","0"]] as an inline expression. Math is native MathML; the animation is the
+    "valid-palindrome" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Put one pointer at each end. Skip anything that is not a letter or digit, compare the two
+        characters ignoring case, and move both pointers inwards. One mismatch means "no";
+        if the pointers meet, it is a palindrome.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="valid-palindrome" data-viz-title="Is 'Taco cat!' a palindrome?"></div>
+    <div class="viz" data-viz="valid-palindrome" data-viz-input='{"s": "race a car"}' data-viz-title="Is 'race a car' a palindrome?"></div>
+
+    <h2>The math</h2>
+    <p>Let <em>t</em> be the string after removing everything except letters and digits and
+        lower-casing it, with length <em>m</em>. It is a palindrome when it reads the same backwards:</p>
+    <div class="theory-math">
+        <math display="block">
+            <mrow>
+                <msub><mi>t</mi><mi>i</mi></msub><mo>=</mo><msub><mi>t</mi><mrow><mi>m</mi><mo>−</mo><mn>1</mn><mo>−</mo><mi>i</mi></mrow></msub>
+                <mspace width="1em"></mspace>
+                <mtext>for every&#160;</mtext><mn>0</mn><mo>≤</mo><mi>i</mi><mo>&lt;</mo>
+                <mrow><mo>⌊</mo><mfrac><mi>m</mi><mn>2</mn></mfrac><mo>⌋</mo></mrow>
+            </mrow>
+        </math>
+        <p>Only half the pairs need checking; the middle character of an odd-length string pairs with itself.</p>
+    </div>
+    <p>
+        The two pointers check exactly these pairs without building <em>t</em>: skipping a
+        non-alphanumeric character on either side is the same as it not being in <em>t</em>.
+        That saves the O(n) copy.
+    </p>
+
+    <h3>Characters versus code points</h3>
+    <p>
+        A Java <code>char</code> is a 16-bit unit. Letters outside the basic set, such as 𐐀,
+        take <strong>two</strong> chars (a surrogate pair). Comparing chars from both ends would
+        compare halves of different letters, so walk over <strong>code points</strong>
+        (<code>s.codePoints()</code>) instead.
+    </p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><td>Time</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math>: each pointer only moves inwards.</td></tr>
+            <tr><td>Extra space</td><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math> with two pointers over the string (O(n) if you copy the code points or build a cleaned string).</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Keeping only letters</strong>: digits count too, so "0P" is not a palindrome.</li>
+            <li><strong>Comparing chars</strong> breaks on letters made of surrogate pairs (one hidden test checks this).</li>
+            <li><strong>Forgetting the empty case</strong>: "" and ".,!" have no letters or digits and are palindromes.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

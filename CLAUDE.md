@@ -6,6 +6,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Online Java Sandbox is a Spring Boot app that lets users write Java in the browser, compile/run it inside disposable Docker containers, and solve structured Java problems with GitHub OAuth login. It's an early-stage personal portfolio project (see `readme.md` for the full roadmap and status).
 
+## Rules for every change
+
+- **Always update comments.** Whenever you change code, update every comment, Javadoc and doc line that describes it, in the same change. That includes comments in other files that mention the changed behaviour, such as templates, CSS, JS and this file. A comment that no longer matches the code counts as a bug.
+
 ## Commands
 
 Build, test, and run all go through the Maven wrapper (`mvnw` / `mvnw.cmd`), not a globally installed `mvn`.
@@ -61,6 +65,10 @@ Every problem is a `ProblemDefinition` class (in `problem.datastructures` or `pr
 
 `Topic` (with its `Section`: Data Structures / Algorithms) drives the navbar menus (`problem.NavigationModelAdvice`), the `/problems` overview and the `/problems/{topicSlug}` topic pages. Topic slugs are public URLs.
 
+- **Layout:** `problem.html` is an app shell. The page itself never scrolls (`body` is `100dvh`, `overflow: hidden`); the problem pane and the editor scroll on their own, split by a draggable divider (`problem.css`, `problem.js`). On phones (≤ 900px) a bottom tab bar shows one view at a time: problem, theory, code or results. Monaco has `alwaysConsumeMouseWheel: false` so the wheel isn't trapped.
+- **Theory tab:** every problem needs `templates/theory/{slug}.html` with a `theory` fragment (MathML for the math, `th:inline="none"`) and at least one `data-viz="{slug}"` step-through animation. Its tracer lives in `static/js/theory/tracers.js`: a pure function that runs the real algorithm and returns frames, which `viz-player.js` plays. `ProblemTheoryTest`, `PageControllerTest` and `src/test/js/theory-tracers.test.mjs` fail if any of these are missing.
+- **Navigation:** previous/next links follow `ProblemRegistry.problemsInOrder()` (site order). The navbar's search palette (`fragments/navbar.html`, `nav.js`; Ctrl/Cmd+K or `/`) lists every problem and topic from the `navProblems` model attribute.
+
 ### Users, discussions and attachments
 
 - **Schema:** owned by Flyway (`src/main/resources/db/migration/V*.sql`). Hibernate runs with `ddl-auto=validate`. Never edit a merged migration; add a new `V{n}__*.sql`.
@@ -96,7 +104,7 @@ Every problem is a `ProblemDefinition` class (in `problem.datastructures` or `pr
 - **Formatting (Ctrl+Alt+L):** `static/js/editor/java-formatter.js`, using Prettier with prettier-plugin-java.
   - Vendored by `scripts/vendor-prettier-java.sh`, pinned to plugin 2.8.1, the last version with a pure-JS parser. Newer versions need WebAssembly, which would mean adding `'wasm-unsafe-eval'` to the CSP.
   - Method bodies are formatted inside a wrapper class, and error line numbers are corrected for the wrapper.
-- **Tests:** both modules are unit-tested with `node --test`.
+- **Tests:** both modules, and the Theory tab's tracers, are unit-tested with `node --test`.
 - **Debug logs:** run `localStorage.setItem("editor.debug", "1")` in the browser console.
 
 ### CI/CD

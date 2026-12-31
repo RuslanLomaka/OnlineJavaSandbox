@@ -247,6 +247,10 @@ export async function createJavaEditor(host, { value, kind = "class", onRun, sta
         stickyScroll: { enabled: true },
         minimap: { enabled: kind === "class", renderCharacters: false, maxColumn: 80 },
         scrollBeyondLastLine: false,
+        // Lets the mouse wheel scroll the page once the editor has nothing
+        // left to scroll (Monaco's default swallows every wheel event over
+        // the editor, which made the page feel stuck under the pointer).
+        scrollbar: { alwaysConsumeMouseWheel: false },
         smoothScrolling: true,
         cursorBlinking: "smooth",
         renderWhitespace: "selection",
