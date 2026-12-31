@@ -306,7 +306,7 @@ I am ready to explain:
 - how the production deployment works;
 - how PostgreSQL and Docker Compose are configured;
 - how the CI/CD pipeline and quality gates (Checkstyle, SonarQube Cloud, CodeRabbit, Renovate) work;
-- how a problem is defined once in Java and rendered, tested and explained (Theory tab) from that one definition.
+- how a problem is defined once in Java (a `ProblemDefinition`: metadata, starter code and the hidden-test harness) and rendered and tested from that one definition, with its Theory tab written separately (a `templates/theory/{slug}.html` fragment plus a tracer in `static/js/theory/tracers.js`).
 
 What I need from contributors:
 
