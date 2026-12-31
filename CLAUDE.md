@@ -43,10 +43,10 @@ All code-execution classes live in `com.example.onlinejava.sandbox`. `SandboxCon
 
 1. Takes one of `MAX_CONCURRENT_EXECUTIONS` (2) execution slots, *then* writes the source to a temp dir under `sandbox.root` as `Main.java` (submissions must define a public class `Main`). The order matters: `SandboxReaperService` deletes `java-sandbox-*` dirs older than 180 s, which is only safe because a dir never exists while its submission waits for a slot.
 2. Shells out to `docker run` via `ProcessBuilder` with a heavily locked-down container: `--network none`, `--cap-drop ALL`, `--pids-limit 32`, `--cpus 2`, `--read-only` root filesystem with only a small `tmpfs` at `/work` writable, and (in prod) `--security-opt no-new-privileges`. The source is bind-mounted read-only and copied into `/work` before `javac`/`java` run.
-3. Waits up to `EXECUTION_TIMEOUT_SECONDS` (100s), force-kills and returns a timeout message if exceeded.
+3. Waits up to `EXECUTION_TIMEOUT_SECONDS` (40s), force-kills and returns a timeout message if exceeded. 40 s keeps the gateway's reply timeout (two runs plus slack, 90 s) under Cloudflare's 100 s origin limit, past which users get a 524 page.
 4. Always removes the named container and deletes the temp dir in a `finally` block, regardless of outcome.
 
-The listener returns the result, which Spring routes back through RabbitMQ to the waiting gateway call. `RabbitMqConfig` enables `userCorrelationId` on the auto-configured `RabbitTemplate` -- without it, the template silently overwrites the caller's correlation ID with its own for internal reply-tracking. A random ID per request is propagated through SLF4J's MDC across the gateway, listener, and `JavaRunnerService`, so one submission's full journey is grep-able in `docker compose logs -f app` (see `readme.md`'s "How execution works").
+The gateway stamps each request with an expiry and an `x-start-deadline` header (`START_WINDOW_MILLIS` after sending); the listener skips a request it picks up after that, since the caller has stopped waiting. The listener returns the result, which Spring routes back through RabbitMQ to the waiting gateway call. `RabbitMqConfig` enables `userCorrelationId` on the auto-configured `RabbitTemplate` -- without it, the template silently overwrites the caller's correlation ID with its own for internal reply-tracking. A random ID per request is propagated through SLF4J's MDC across the gateway, listener, and `JavaRunnerService`, so one submission's full journey is grep-able in `docker compose logs -f app` (see `readme.md`'s "How execution works").
 
 `sandbox.root` and `sandbox.no-new-privileges` are externalized via `@Value` and differ between dev/prod properties files (dev disables `no-new-privileges` and points at `${user.home}/.online-java/runs`; prod uses `/tmp/online-java-runs`). Both dev and prod connect to RabbitMQ (dev at `127.0.0.1:5672`, prod at the `rabbitmq` Compose service name) -- execution now depends on RabbitMQ regardless of profile.
 
@@ -54,7 +54,7 @@ The listener returns the result, which Spring routes back through RabbitMQ to th
 
 Two mutually exclusive `SecurityFilterChain` beans in `com.example.onlinejava.security`, selected by Spring profile:
 
-- `SecurityConfig` (`@Profile("!dev")`): OAuth2 login required for everything except `/`, `/index.html`, `/css/login.css`, `/manifest.json`, `/icons/**`, `/oauth2/**`, `/login/**` and the privacy policy (`/datenschutz.html`, `/css/legal.css`); CSRF is disabled specifically for `/sandbox/run` (since it's called via `fetch`/JS, not a form).
+- `SecurityConfig` (`@Profile("!dev")`): OAuth2 login required for everything except `/`, `/index.html`, `/css/login.css`, `/manifest.json`, `/icons/**`, `/oauth2/**`, `/login/**` and the privacy policy (`/datenschutz.html`, `/css/legal.css`). CSRF protection covers every state-changing request, the two run endpoints included (their `fetch` calls send `csrfHeaders()`), and the session cookie is `SameSite=Lax`.
 - `DevSecurityConfig` (`@Profile("dev")`): permits everything, disables CSRF entirely, and signs requests in as the `local-dev` user. Local-only.
 
 `user.CurrentUserModelAdvice` adds the signed-in user's login to every page model as `username` (used by the navbar).

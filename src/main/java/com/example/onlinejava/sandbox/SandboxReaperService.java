@@ -44,7 +44,7 @@ public class SandboxReaperService {
   /**
    * How old, in seconds, a sandbox container or temp directory must be
    * before it is considered orphaned: the execution timeout plus 80
-   * seconds of slack, i.e. 180.
+   * seconds of slack, i.e. 120.
    *
    * <p>Safe for both because {@link JavaRunnerService#run} creates them
    * only after taking an execution slot, so neither exists while a

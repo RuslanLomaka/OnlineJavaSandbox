@@ -28,10 +28,10 @@ import org.springframework.web.server.ResponseStatusException;
  * may be at most {@value #MAX_SOURCE_LENGTH} characters (413 otherwise);
  * each user may start {@link UserRateLimiter.Action#RUN} runs per minute;
  * and each user may have only one run in flight at a time (both 429
- * otherwise). The gateway only caps runs in flight across all users, and a
- * run can hold its slot for over 100 seconds, so a rate limit alone would
- * still let one account keep every slot busy; the one-at-a-time rule is
- * what stops that.
+ * otherwise). The gateway only caps runs in flight across all users, and
+ * a request can hold its gateway slot for up to 90 seconds, so a rate
+ * limit alone would still let one account keep every slot busy; the
+ * one-at-a-time rule is what stops that.
  */
 
 @RestController
