@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Course Schedule</title></head>
+<body>
+<!--
+    Theory tab for the Course Schedule problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "course-schedule" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Draw an arrow from each prerequisite to the course that needs it. You can finish everything exactly when the arrows have no cycle, and then a <em>topological order</em> exists. Kahn's algorithm builds one: keep taking a course whose prerequisites are all done. If you get stuck before taking every course, the ones left over contain a cycle.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="course-schedule" data-viz-title="Kahn&#x27;s algorithm on a diamond"></div>
+    <div class="viz" data-viz="course-schedule" data-viz-title="A cycle leaves courses behind" data-viz-input='{"numCourses": 3, "prerequisites": [[0, 1], [1, 2], [2, 0]]}'></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>topological</mi><mi>order</mi><mi>exists</mi><mspace width="0.6em"></mspace><mo>⟺</mo><mspace width="0.6em"></mspace><mi>the</mi><mi>graph</mi><mi>has</mi><mi>no</mi><mi>directed</mi><mi>cycle</mi></mrow></math>
+        <p>In a cycle every course waits for another course in the same cycle, so none of them ever reaches in-degree 0.</p>
+    </div>
+    <p>Each course is taken at most once and each prerequisite arrow is looked at once when its source is taken, so with V courses and E prerequisites the work is O(V + E).</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>V</mi><mo>+</mo><mi>E</mi><mo stretchy="false">)</mo></math>.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>V</mi><mo>+</mo><mi>E</mi><mo stretchy="false">)</mo></math> for the adjacency lists.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Only checking pairs</strong>: a cycle can run through any number of courses.</li>
+            <li><strong>Reversing the arrow</strong>: [a, b] means b comes first.</li>
+            <li><strong>Forgetting unconnected courses</strong>: they start with in-degree 0 and must be counted.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

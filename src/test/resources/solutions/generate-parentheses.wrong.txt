@@ -1,0 +1,12 @@
+        // Wrong on purpose: only wraps or appends to smaller answers, which misses "(())(())".
+        Set<String> result = new LinkedHashSet<>();
+        if (n == 0) {
+            result.add("");
+            return new ArrayList<>(result);
+        }
+        for (String smaller : generateParenthesis(n - 1)) {
+            result.add("(" + smaller + ")");
+            result.add("()" + smaller);
+            result.add(smaller + "()");
+        }
+        return new ArrayList<>(result);

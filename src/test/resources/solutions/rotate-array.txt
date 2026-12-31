@@ -1,0 +1,13 @@
+        int n = nums.length;
+        if (n == 0) {
+            return;
+        }
+        k %= n;
+        int[][] ranges = {{0, n - 1}, {0, k - 1}, {k, n - 1}};
+        for (int[] range : ranges) {
+            for (int lo = range[0], hi = range[1]; lo < hi; lo++, hi--) {
+                int tmp = nums[lo];
+                nums[lo] = nums[hi];
+                nums[hi] = tmp;
+            }
+        }

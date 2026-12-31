@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Decode String</title></head>
+<body>
+<!--
+    Theory tab for the Decode String problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "decode-string" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Each '[' opens a new, inner piece of text, and the matching ']' closes it. A stack remembers the unfinished outer text and its repeat count while you build the inner piece. When the inner piece closes, repeat it and append it to the outer text you pop back.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="decode-string" data-viz-title="Decoding 3[a2[c]]"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mo>|</mo><mi>decode</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">[</mo><mi>x</mi><mo stretchy="false">]</mo><mo stretchy="false">)</mo><mo>|</mo><mo>=</mo><mi>k</mi><mo>·</mo><mo>|</mo><mi>decode</mi><mo stretchy="false">(</mo><mi>x</mi><mo stretchy="false">)</mo><mo>|</mo></mrow></math>
+        <p>Lengths multiply through nesting, so the output can be much longer than the input.</p>
+    </div>
+    <div class="theory-math">
+        <math display="block"><mrow><mn>2</mn><mo stretchy="false">[</mo><mn>2</mn><mo stretchy="false">[</mo><mn>2</mn><mo stretchy="false">[</mo><mi>x</mi><mo stretchy="false">]</mo><mo stretchy="false">]</mo><mo stretchy="false">]</mo><mspace width="0.6em"></mspace><mo>↦</mo><mspace width="0.6em"></mspace><msup><mn>2</mn><mn>3</mn></msup><mo>=</mo><mn>8</mn><mtext>&#160;x&#x27;s&#160;</mtext></mrow></math>
+        <p>d levels of nesting with count 2 give 2<sup>d</sup> copies, which is why the running time is measured in the length of the output.</p>
+    </div>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mi>output</mi><mi>length</mi><mo stretchy="false">)</mo></math>.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo>+</mo><mi>output</mi><mi>length</mi><mo stretchy="false">)</mo></math>.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Single-digit counts</strong>: "10[a]" has count 10; build it with k = k × 10 + digit.</li>
+            <li><strong>Forgetting to reset k</strong> after pushing it.</li>
+            <li><strong>Losing the outer text</strong>: push the current builder before starting the inner one.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

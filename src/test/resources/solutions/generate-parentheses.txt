@@ -1,0 +1,13 @@
+        List<String> result = new ArrayList<>();
+        if (n == 0) {
+            result.add("");
+            return result;
+        }
+        for (int inside = 0; inside < n; inside++) {
+            for (String left : generateParenthesis(inside)) {
+                for (String right : generateParenthesis(n - 1 - inside)) {
+                    result.add("(" + left + ")" + right);
+                }
+            }
+        }
+        return result;

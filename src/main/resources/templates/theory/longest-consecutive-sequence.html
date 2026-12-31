@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Longest Consecutive Sequence</title></head>
+<body>
+<!--
+    Theory tab for the Longest Consecutive Sequence problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "longest-consecutive-sequence" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Put every value in a hash set. A value v <em>starts</em> a run when v − 1 is missing. Only from those starts do you count upward (v + 1, v + 2, …) with set lookups. Starting only at the beginning of runs is what keeps the whole thing linear.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="longest-consecutive-sequence" data-viz-title="Counting runs from their starts"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>v</mi><mi>starts</mi><mi>a</mi><mi>run</mi><mspace width="0.6em"></mspace><mo>⟺</mo><mspace width="0.6em"></mspace><mi>v</mi><mo>−</mo><mn>1</mn><mo>∉</mo><mi>S</mi></mrow></math>
+        <p>Each run has exactly one start, and counting up from it walks over every member of that run once.</p>
+    </div>
+    <p>So every value is looked up a constant number of times: once when checking whether it is a start, and once when the walk from its run's start passes over it. That gives O(n) expected time, compared with O(n log n) for sorting.</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math> expected.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math> for the set.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Counting up from every value</strong>: a run of length n gets walked n times, <math><mi>O</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false">)</mo></math> overall.</li>
+            <li><strong>Letting duplicates break a run</strong> after sorting: skip equal neighbours instead of resetting.</li>
+            <li><strong>Returning 1 for an empty array</strong>.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

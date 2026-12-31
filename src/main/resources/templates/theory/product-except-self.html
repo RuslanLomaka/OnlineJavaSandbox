@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Product of Array Except Self</title></head>
+<body>
+<!--
+    Theory tab for the Product of Array Except Self problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "product-except-self" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Everything except nums[i] is everything to its left times everything to its right. A first pass from the left stores the left products. A second pass from the right keeps a running right product and multiplies it in.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="product-except-self" data-viz-title="Prefix and suffix products"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><msub><mi>answer</mi><mi>i</mi></msub><mo>=</mo><munder><mo>∏</mo><mrow><mi>j</mi><mo>&lt;</mo><mi>i</mi></mrow></munder><msub><mi>a</mi><mi>j</mi></msub><mo>·</mo><munder><mo>∏</mo><mrow><mi>j</mi><mo>&gt;</mo><mi>i</mi></mrow></munder><msub><mi>a</mi><mi>j</mi></msub></mrow></math>
+        <p>An empty product is 1, so answer<sub>0</sub> has no left part and answer<sub>n−1</sub> has no right part.</p>
+    </div>
+    <p>Division would give total / a<sub>i</sub>, but that is undefined when a<sub>i</sub> = 0, and with two zeros every answer is 0 anyway. Prefix and suffix products never divide, so zeros need no special case.</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math>: two passes.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math> besides the answer array.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Dividing the total</strong>: breaks on any zero.</li>
+            <li><strong>Nested loops</strong>: recomputing each product is <math><mi>O</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false">)</mo></math>.</li>
+            <li><strong>Off by one</strong>: store the running product <em>before</em> multiplying in nums[i], or i ends up in its own product.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

@@ -1,0 +1,21 @@
+        Deque<Integer> counts = new ArrayDeque<>();
+        Deque<StringBuilder> outer = new ArrayDeque<>();
+        StringBuilder current = new StringBuilder();
+        int k = 0;
+        for (char c : s.toCharArray()) {
+            if (Character.isDigit(c)) {
+                k = k * 10 + (c - '0');
+            } else if (c == '[') {
+                counts.push(k);
+                outer.push(current);
+                current = new StringBuilder();
+                k = 0;
+            } else if (c == ']') {
+                String part = current.toString();
+                current = outer.pop();
+                current.append(part.repeat(counts.pop()));
+            } else {
+                current.append(c);
+            }
+        }
+        return current.toString();

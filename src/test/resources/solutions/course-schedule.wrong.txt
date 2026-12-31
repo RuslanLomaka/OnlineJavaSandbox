@@ -1,0 +1,9 @@
+        // Wrong on purpose: only finds cycles of one or two courses.
+        Set<String> seen = new HashSet<>();
+        for (int[] pair : prerequisites) {
+            if (pair[0] == pair[1] || seen.contains(pair[1] + ">" + pair[0])) {
+                return false;
+            }
+            seen.add(pair[0] + ">" + pair[1]);
+        }
+        return true;

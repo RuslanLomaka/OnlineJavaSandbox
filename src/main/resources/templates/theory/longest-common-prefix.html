@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Longest Common Prefix</title></head>
+<body>
+<!--
+    Theory tab for the Longest Common Prefix problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "longest-common-prefix" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Line the words up and read down the columns. The common prefix grows by one character for every column in which all words agree, and ends at the first column where one word differs or runs out.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="longest-common-prefix" data-viz-title="Column-by-column scan"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>L</mi><mo>=</mo><mi>max</mi><mo>{</mo><mi>k</mi><mo>:</mo><msub><mi>w</mi><mn>1</mn></msub><mo stretchy="false">[</mo><mn>0</mn><mo>.</mo><mo>.</mo><mi>k</mi><mo stretchy="false">)</mo><mo>=</mo><msub><mi>w</mi><mn>2</mn></msub><mo stretchy="false">[</mo><mn>0</mn><mo>.</mo><mo>.</mo><mi>k</mi><mo stretchy="false">)</mo><mo>=</mo><mo>…</mo><mo>=</mo><msub><mi>w</mi><mi>m</mi></msub><mo stretchy="false">[</mo><mn>0</mn><mo>.</mo><mo>.</mo><mi>k</mi><mo stretchy="false">)</mo><mo>}</mo></mrow></math>
+        <p>The prefix length L can never exceed the shortest word: L ≤ min<sub>i</sub> |w<sub>i</sub>|.</p>
+    </div>
+    <p>Each column check looks at one character of each word, and the scan stops after L + 1 columns, so the work is at most m · (L + 1) character comparisons, which is never more than the total number of characters S.</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>S</mi><mo stretchy="false">)</mo></math>, S = total characters.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math> besides the result.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Comparing only the first and last word</strong>: correct only after sorting the array; otherwise a middle word can break the prefix.</li>
+            <li><strong>Running past a short word</strong>: check i &lt; word.length() before charAt(i).</li>
+            <li><strong>Empty array</strong>: words[0] does not exist.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

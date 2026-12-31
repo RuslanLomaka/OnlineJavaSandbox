@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Rotate Array</title></head>
+<body>
+<!--
+    Theory tab for the Rotate Array problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "rotate-array" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Rotating right by k sends the last k values to the front. Three reversals do that in place. Reversing everything puts the last k values first, but backwards. Then reversing the first k and the remaining n − k puts each part back in order.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="rotate-array" data-viz-title="Rotate right by 3 with three reversals"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>i</mi><mo>↦</mo><mo stretchy="false">(</mo><mi>i</mi><mo>+</mo><mi>k</mi><mo stretchy="false">)</mo><mi>mod</mi><mi>n</mi></mrow></math>
+        <p>The value at index i moves to index (i + k) mod n. Rotating by k and by k + n is the same thing, so first replace k with k mod n.</p>
+    </div>
+    <h3>Why three reversals work</h3>
+    <p>Split the array into A (the first n − k values) and B (the last k). A rotation turns A B into B A. Writing X<sup>R</sup> for X reversed:</p>
+    <div class="theory-math">
+        <math display="block"><mrow><msup><mrow><mo>(</mo><mi>A</mi><mi>B</mi><mo>)</mo></mrow><mi>R</mi></msup><mo>=</mo><msup><mi>B</mi><mi>R</mi></msup><msup><mi>A</mi><mi>R</mi></msup><mspace width="1em"></mspace><msup><mrow><mo>(</mo><msup><mi>B</mi><mi>R</mi></msup><mo>)</mo></mrow><mi>R</mi></msup><msup><mrow><mo>(</mo><msup><mi>A</mi><mi>R</mi></msup><mo>)</mo></mrow><mi>R</mi></msup><mo>=</mo><mi>B</mi><mi>A</mi></mrow></math>
+        <p>Each reversal swaps pairs from the two ends inward, so the whole thing does about n swaps.</p>
+    </div>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math>: every value is swapped about twice.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math>: swaps happen in place.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Not reducing k</strong>: with k = n + 1 the ranges run past the end of the array.</li>
+            <li><strong>Empty array</strong>: k mod 0 throws ArithmeticException, so return early.</li>
+            <li><strong>Rotating the wrong way</strong>: right rotation brings the <em>last</em> values to the front.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

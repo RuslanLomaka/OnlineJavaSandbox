@@ -46,12 +46,13 @@ class ProblemRegistryTest {
     assertThat(byTopic.keySet()).containsExactly(Topic.values());
     byTopic.values().forEach(problems -> assertThat(problems)
         .isSortedAccordingTo(ProblemRegistry.DISPLAY_ORDER));
-    assertThat(byTopic.get(Topic.TREES)).hasSize(1);
+    assertThat(byTopic.get(Topic.TREES)).hasSize(4);
+    byTopic.values().forEach(problems -> assertThat(problems).isNotEmpty());
   }
 
   @Test
   void getAllProblemsReturnsImmutableSnapshot() {
-    assertThat(registry.getAllProblems()).hasSize(13);
+    assertThat(registry.getAllProblems()).hasSize(58);
     final List<ProblemDefinition> snapshot = registry.getAllProblems();
     assertThatThrownBy(snapshot::clear)
         .isInstanceOf(UnsupportedOperationException.class);

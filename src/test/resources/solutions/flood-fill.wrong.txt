@@ -1,0 +1,23 @@
+        // Wrong on purpose: diagonal neighbours are treated as connected.
+        int original = image[row][col];
+        if (original == color) {
+            return image;
+        }
+        Deque<int[]> stack = new ArrayDeque<>();
+        stack.push(new int[]{row, col});
+        while (!stack.isEmpty()) {
+            int[] pixel = stack.pop();
+            int r = pixel[0];
+            int c = pixel[1];
+            if (r < 0 || r >= image.length || c < 0 || c >= image[r].length
+                    || image[r][c] != original) {
+                continue;
+            }
+            image[r][c] = color;
+            for (int dr = -1; dr <= 1; dr++) {
+                for (int dc = -1; dc <= 1; dc++) {
+                    stack.push(new int[]{r + dr, c + dc});
+                }
+            }
+        }
+        return image;

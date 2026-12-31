@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Integer Square Root</title></head>
+<body>
+<!--
+    Theory tab for the Integer Square Root problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "integer-square-root" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        You can binary search over possible <em>answers</em>, not only over arrays. The question "is r × r ≤ x?" is yes for small r and no for large r, switching once. Binary search finds the last yes.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="integer-square-root" data-viz-title="Binary search for ⌊√30⌋" data-viz-input='{"x": 30}'></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mo>⌊</mo><msqrt><mi>x</mi></msqrt><mo>⌋</mo><mo>=</mo><mi>max</mi><mo>{</mo><mi>r</mi><mo>≥</mo><mn>0</mn><mo>:</mo><msup><mi>r</mi><mn>2</mn></msup><mo>≤</mo><mi>x</mi><mo>}</mo></mrow></math>
+    </div>
+    <p>The predicate r² ≤ x is <em>monotone</em>: once it turns false it stays false. That is all binary search needs. The range 0..x shrinks by half each step, so about 31 steps cover every int.</p>
+    <h3>The overflow trap</h3>
+    <div class="theory-math">
+        <math display="block"><mrow><msup><mn>46341</mn><mn>2</mn></msup><mo>=</mo><mn>2147488281</mn><mo>&gt;</mo><msup><mn>2</mn><mn>31</mn></msup><mo>−</mo><mn>1</mn><mo>=</mo><mn>2147483647</mn></mrow></math>
+        <p>For large x, mid × mid no longer fits in an int and wraps around to a wrong (often negative) value. Do the multiplication in long.</p>
+    </div>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>log</mi><mi>x</mi><mo stretchy="false">)</mo></math>.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math>.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>int overflow</strong> in mid × mid: use long.</li>
+            <li><strong>Counting up from 0</strong>: correct, but about 46,000 steps for the largest int instead of 31.</li>
+            <li><strong>Rounding up</strong>: for 8 the answer is 2, not 3.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

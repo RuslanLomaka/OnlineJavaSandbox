@@ -1,0 +1,18 @@
+        // Wrong on purpose: values left over in the right half are dropped.
+        if (numbers.length <= 1) {
+            return numbers.clone();
+        }
+        int mid = numbers.length / 2;
+        int[] left = mergeSort(Arrays.copyOfRange(numbers, 0, mid));
+        int[] right = mergeSort(Arrays.copyOfRange(numbers, mid, numbers.length));
+        int[] merged = new int[numbers.length];
+        int i = 0;
+        int j = 0;
+        int k = 0;
+        while (i < left.length && j < right.length) {
+            merged[k++] = left[i] <= right[j] ? left[i++] : right[j++];
+        }
+        while (i < left.length) {
+            merged[k++] = left[i++];
+        }
+        return merged;

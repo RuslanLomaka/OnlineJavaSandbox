@@ -2,6 +2,7 @@ package com.example.onlinejava;
 
 import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.nullValue;
+import static org.mockito.Mockito.doReturn;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.model;
@@ -13,6 +14,7 @@ import com.example.onlinejava.problem.Problem;
 import com.example.onlinejava.problem.ProblemRegistry;
 import com.example.onlinejava.problem.Topic;
 import com.example.onlinejava.security.DevSecurityConfig;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
@@ -20,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 /**
@@ -35,7 +38,9 @@ class PageControllerTest {
   @Autowired
   private MockMvc mockMvc;
 
-  @Autowired
+  // A spy on the real registry: it behaves normally, and one test stubs it
+  // to have an empty topic (every real topic has problems).
+  @MockitoSpyBean
   private ProblemRegistry registry;
 
   @Test
@@ -82,16 +87,12 @@ class PageControllerTest {
 
   @Test
   void emptyTopicPageSaysComingSoon() throws Exception {
-    // Picks whichever topic has no problems yet, so adding a problem to a
-    // topic never breaks this test; it only fails once every topic is filled.
-    final Topic emptyTopic = registry.problemsByTopic().entrySet().stream()
-        .filter(entry -> entry.getValue().isEmpty())
-        .map(Map.Entry::getKey)
-        .findFirst()
-        .orElseThrow(() -> new AssertionError(
-            "Every topic has a problem now; test 'Coming soon' with a stub registry"));
+    // Every real topic has problems, so pretend Greedy has none.
+    final Map<Topic, List<Problem>> byTopic = new EnumMap<>(registry.problemsByTopic());
+    byTopic.put(Topic.GREEDY, List.of());
+    doReturn(byTopic).when(registry).problemsByTopic();
 
-    mockMvc.perform(get(emptyTopic.path()))
+    mockMvc.perform(get(Topic.GREEDY.path()))
         .andExpect(status().isOk())
         .andExpect(content().string(containsString("Coming soon")));
   }

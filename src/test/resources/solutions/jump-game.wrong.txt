@@ -1,0 +1,9 @@
+        // Wrong on purpose: always takes the longest jump.
+        int i = 0;
+        while (i < nums.length - 1) {
+            if (nums[i] == 0) {
+                return false;
+            }
+            i += nums[i];
+        }
+        return true;

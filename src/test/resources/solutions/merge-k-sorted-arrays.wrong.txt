@@ -1,0 +1,2 @@
+        // Wrong on purpose: the rows are joined end to end, not merged.
+        return Arrays.stream(arrays).flatMapToInt(Arrays::stream).toArray();

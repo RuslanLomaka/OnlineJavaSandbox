@@ -1,0 +1,8 @@
+        // Wrong on purpose: stops one step early, returning the first middle node.
+        Node slow = head;
+        Node fast = head;
+        while (fast.next != null && fast.next.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+        }
+        return slow;

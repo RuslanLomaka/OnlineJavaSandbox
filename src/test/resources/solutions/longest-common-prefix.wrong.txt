@@ -1,0 +1,11 @@
+        // Wrong on purpose: only the first and last words are compared.
+        if (words.length == 0) {
+            return "";
+        }
+        String a = words[0];
+        String b = words[words.length - 1];
+        int i = 0;
+        while (i < a.length() && i < b.length() && a.charAt(i) == b.charAt(i)) {
+            i++;
+        }
+        return a.substring(0, i);

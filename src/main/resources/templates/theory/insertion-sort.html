@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Insertion Sort</title></head>
+<body>
+<!--
+    Theory tab for the Insertion Sort problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "insertion-sort" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        This is how most people sort a hand of cards. The front of the array is always sorted. Take the next value, slide it left past every larger value, and drop it into the gap; now the sorted part is one longer.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="insertion-sort" data-viz-title="Insertion sort, one value at a time"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>shifts</mi><mo>=</mo><mi>I</mi><mo>=</mo><mo>|</mo><mo>{</mo><mo stretchy="false">(</mo><mi>i</mi><mo>,</mo><mi>j</mi><mo stretchy="false">)</mo><mo>:</mo><mi>i</mi><mo>&lt;</mo><mi>j</mi><mo>,</mo><msub><mi>a</mi><mi>i</mi></msub><mo>&gt;</mo><msub><mi>a</mi><mi>j</mi></msub><mo>}</mo><mo>|</mo></mrow></math>
+        <p>Every shift fixes exactly one <em>inversion</em>, a pair that is in the wrong order, so the number of shifts is the number of inversions I.</p>
+    </div>
+    <div class="theory-math">
+        <math display="block"><mrow><mn>0</mn><mo>≤</mo><mi>I</mi><mo>≤</mo><mfrac><mrow><mi>n</mi><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo></mrow><mrow><mn>2</mn></mrow></mfrac></mrow></math>
+        <p>An already sorted array has no inversions, so insertion sort runs in O(n). A reversed array has the maximum, so it runs in O(n²).</p>
+    </div>
+    <p>Insertion sort is <em>stable</em> (equal values keep their order, because it only moves values that are strictly larger) and fast on small or nearly sorted arrays. That is why library sorts switch to it for short runs.</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false">)</mo></math> worst case, <math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math> when nearly sorted.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math>: in place.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Stopping at j &gt; 0</strong>: the value can never move into index 0.</li>
+            <li><strong>Swapping instead of shifting</strong>: works, but does three writes per step instead of one.</li>
+            <li><strong>Using ≥</strong>: moving equal values breaks stability.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

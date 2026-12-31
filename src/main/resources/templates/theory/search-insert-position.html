@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Search Insert Position</title></head>
+<body>
+<!--
+    Theory tab for the Search Insert Position problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "search-insert-position" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        The insert position is the first index whose value is at least target, called the <em>lower bound</em>. If target is there, that is its index; if not, it is where target belongs. Binary search finds it by halving a range [lo, hi) that is guaranteed to contain the answer.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="search-insert-position" data-viz-title="Lower bound of 2 in [1, 3, 5, 6]"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>answer</mi><mo>=</mo><mi>min</mi><mo>{</mo><mi>i</mi><mo>:</mo><msub><mi>a</mi><mi>i</mi></msub><mo>≥</mo><mi>t</mi><mo>}</mo><mspace width="0.6em"></mspace><mo stretchy="false">(</mo><mi>n</mi><mi>if</mi><mi>there</mi><mi>is</mi><mi>none</mi><mo stretchy="false">)</mo></mrow></math>
+    </div>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>a</mi><mo stretchy="false">[</mo><mn>0</mn><mo>.</mo><mo>.</mo><mi>lo</mi><mo stretchy="false">)</mo><mo>&lt;</mo><mi>t</mi><mspace width="0.6em"></mspace><mi>and</mi><mspace width="0.6em"></mspace><mi>a</mi><mo stretchy="false">[</mo><mi>hi</mi><mo>.</mo><mo>.</mo><mi>n</mi><mo stretchy="false">)</mo><mo>≥</mo><mi>t</mi></mrow></math>
+        <p>This invariant holds before and after every step. When lo = hi, every value before lo is smaller and every value from lo on is not, so lo is the answer.</p>
+    </div>
+    <p>Each step halves hi − lo, so at most ⌈log₂(n + 1)⌉ steps are needed: 20 for a million values. Writing mid = lo + (hi − lo) / 2 avoids the int overflow that (lo + hi) / 2 can hit for huge arrays.</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>log</mi><mi>n</mi><mo stretchy="false">)</mo></math>.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math>.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Returning -1</strong>: a missing target still has an insert position.</li>
+            <li><strong>hi = nums.length − 1</strong>: then the "insert at the end" answer n can never come out.</li>
+            <li><strong>Scanning linearly</strong>: correct, but O(n).</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

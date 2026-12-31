@@ -1,0 +1,10 @@
+        // Wrong on purpose: appends the second list instead of merging.
+        if (first == null) {
+            return second;
+        }
+        Node tail = first;
+        while (tail.next != null) {
+            tail = tail.next;
+        }
+        tail.next = second;
+        return first;

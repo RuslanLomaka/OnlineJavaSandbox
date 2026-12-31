@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Binary Tree Level Order Traversal</title></head>
+<body>
+<!--
+    Theory tab for the Binary Tree Level Order Traversal problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "level-order-traversal" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Breadth-first search visits a tree level by level. A queue is first in, first out: children join at the back, so all nodes of one level leave the queue before any node of the next. Counting the queue's size at the start of a level tells you where that level ends.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="level-order-traversal" data-viz-title="Breadth-first, one level at a time"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mo>|</mo><msub><mi>level</mi><mi>d</mi></msub><mo>|</mo><mo>≤</mo><msup><mn>2</mn><mi>d</mi></msup></mrow></math>
+        <p>Level d (the root is level 0) has at most 2<sup>d</sup> nodes, because each node has at most two children.</p>
+    </div>
+    <p>Each node enters and leaves the queue exactly once, so the traversal is O(n). The queue never holds more than about one level plus its children, which in a full tree is roughly n / 2 nodes: the bottom level of a full tree holds half of all nodes.</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math>.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math> for the queue (the widest level).</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Using a stack</strong>: that is depth-first and mixes levels.</li>
+            <li><strong>Reading queue.size() inside the loop condition</strong>: it changes as children are added. Read it once per level.</li>
+            <li><strong>Queueing the right child first</strong>: every level comes out reversed.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

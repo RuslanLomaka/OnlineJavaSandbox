@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: 3Sum</title></head>
+<body>
+<!--
+    Theory tab for the 3Sum problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "three-sum" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Sort first. Then fix the smallest value a = nums[i], and the problem becomes "find two values after i that sum to −a": the sorted two-pointer search. Sorting also puts equal values next to each other, so skipping a value equal to the previous one is enough to avoid repeated triplets.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="three-sum" data-viz-title="Fix one value, two-pointer the rest"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><msub><mi>a</mi><mi>i</mi></msub><mo>+</mo><msub><mi>a</mi><mi>l</mi></msub><mo>+</mo><msub><mi>a</mi><mi>r</mi></msub><mo>=</mo><mn>0</mn><mspace width="0.6em"></mspace><mo>⟺</mo><mspace width="0.6em"></mspace><msub><mi>a</mi><mi>l</mi></msub><mo>+</mo><msub><mi>a</mi><mi>r</mi></msub><mo>=</mo><mo>−</mo><msub><mi>a</mi><mi>i</mi></msub></mrow></math>
+        <p>For each i, the pair search over the values after i takes O(n) steps.</p>
+    </div>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>brute</mi><mi>force</mi><mo>:</mo><mspace width="0.6em"></mspace><mfrac><mrow><mi>n</mi><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo stretchy="false">)</mo><mo stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>2</mn><mo stretchy="false">)</mo></mrow><mrow><mn>6</mn></mrow></mfrac><mtext>&#160;triples&#160;</mtext><mo>∈</mo><math><mi>O</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mn>3</mn></msup><mo stretchy="false">)</mo></math></mrow></math>
+        <p>Sorting (O(n log n)) plus n two-pointer searches (O(n) each) gives O(n²).</p>
+    </div>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false">)</mo></math>.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math> for the sorted copy.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Repeated triplets</strong>: skip equal values at i and after each match.</li>
+            <li><strong>Searching the whole array for the pair</strong>: only look after i, or triplets are found several times.</li>
+            <li><strong>A HashSet of triplets</strong> to remove repeats: works, but hides the real fix.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

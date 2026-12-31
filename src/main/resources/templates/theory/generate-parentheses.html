@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Generate Parentheses</title></head>
+<body>
+<!--
+    Theory tab for the Generate Parentheses problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "generate-parentheses" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Build the string left to right and only make moves that can still lead to a balanced string. An opening bracket is fine while fewer than n are used. A closing bracket is fine only if it has an unmatched opening bracket before it. Following these two rules, every finished string is balanced and nothing is wasted on dead ends.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="generate-parentheses" data-viz-title="Backtracking with open and close counts"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><msub><mi>C</mi><mi>n</mi></msub><mo>=</mo><mfrac><mrow><mn>1</mn></mrow><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></mfrac><mrow><mo>(</mo><mfrac linethickness="0"><mrow><mn>2</mn><mi>n</mi></mrow><mi>n</mi></mfrac><mo>)</mo></mrow></mrow></math>
+        <p>The number of balanced strings is the n-th <em>Catalan number</em>: 1, 1, 2, 5, 14, 42, 132, … for n = 0, 1, 2, …</p>
+    </div>
+    <div class="theory-math">
+        <math display="block"><mrow><msub><mi>C</mi><mi>n</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow></munder><msub><mi>C</mi><mi>i</mi></msub><mo>·</mo><msub><mi>C</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo>−</mo><mi>i</mi></mrow></msub></mrow></math>
+        <p>Every balanced string is "(" A ")" B for unique balanced A and B, with i pairs inside the first bracket and n − 1 − i after it. That recursion is a second way to generate them all.</p>
+    </div>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo>·</mo><msub><mi>C</mi><mi>n</mi></msub><mo stretchy="false">)</mo></math>.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math> for the recursion, besides the result.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Only wrapping and appending</strong> smaller answers: "(())(())" can't be made that way.</li>
+            <li><strong>Generating all 2<sup>2n</sup> strings and filtering</strong>: correct, but most of the work is thrown away.</li>
+            <li><strong>Allowing ')' when close = open</strong>: the string becomes unbalanced.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Merge K Sorted Arrays</title></head>
+<body>
+<!--
+    Theory tab for the Merge K Sorted Arrays problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "merge-k-sorted-arrays" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        The smallest value not yet written is always at the front of one of the rows. A min-heap holding the front of each row finds it in O(log k). After writing it, push the next value from the same row, so the heap again holds every row's front.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="merge-k-sorted-arrays" data-viz-title="Merging three rows with a min-heap"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>N</mi><mi>log</mi><mi>k</mi></mrow></math>
+        <p>N values each pass through a heap that never holds more than k entries (one per row).</p>
+    </div>
+    <p>For comparison, concatenating and sorting costs N log N, and merging the rows one at a time into a growing result costs about N · k. The heap matters when there are many rows.</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>N</mi><mi>log</mi><mi>k</mi><mo stretchy="false">)</mo></math>.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>k</mi><mo stretchy="false">)</mo></math> for the heap, besides the result.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Concatenating without sorting</strong>: rows are sorted separately, not together.</li>
+            <li><strong>Pushing every value at once</strong>: correct, but the heap then holds N entries.</li>
+            <li><strong>Empty rows</strong>: reading arrays[row][0] on an empty row throws.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

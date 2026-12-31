@@ -1,0 +1,10 @@
+        int[] answer = new int[temperatures.length];
+        Deque<Integer> waiting = new ArrayDeque<>();
+        for (int day = 0; day < temperatures.length; day++) {
+            while (!waiting.isEmpty() && temperatures[waiting.peek()] < temperatures[day]) {
+                int earlier = waiting.pop();
+                answer[earlier] = day - earlier;
+            }
+            waiting.push(day);
+        }
+        return answer;

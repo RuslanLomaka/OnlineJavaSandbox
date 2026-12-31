@@ -1,0 +1,21 @@
+        int original = image[row][col];
+        if (original == color) {
+            return image;
+        }
+        Deque<int[]> stack = new ArrayDeque<>();
+        stack.push(new int[]{row, col});
+        while (!stack.isEmpty()) {
+            int[] pixel = stack.pop();
+            int r = pixel[0];
+            int c = pixel[1];
+            if (r < 0 || r >= image.length || c < 0 || c >= image[r].length
+                    || image[r][c] != original) {
+                continue;
+            }
+            image[r][c] = color;
+            stack.push(new int[]{r + 1, c});
+            stack.push(new int[]{r - 1, c});
+            stack.push(new int[]{r, c + 1});
+            stack.push(new int[]{r, c - 1});
+        }
+        return image;

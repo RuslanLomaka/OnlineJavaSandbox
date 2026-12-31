@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Merge Sort</title></head>
+<body>
+<!--
+    Theory tab for the Merge Sort problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "merge-sort" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Divide and conquer. Merging two sorted arrays is easy: repeatedly take the smaller front value. So split the array in half, sort each half the same way, and merge. The halving stops at arrays of one value, which are sorted by definition.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="merge-sort" data-viz-title="Merge sort, bottom-up merges"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>T</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><mn>2</mn><mi>T</mi><mo stretchy="false">(</mo><mfrac><mrow><mi>n</mi></mrow><mrow><mn>2</mn></mrow></mfrac><mo stretchy="false">)</mo><mo>+</mo><mi>n</mi><mspace width="0.6em"></mspace><mo>⟹</mo><mspace width="0.6em"></mspace><mi>T</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo><mo>=</mo><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mi>log</mi><mi>n</mi><mo stretchy="false">)</mo></mrow></math>
+        <p>Two half-size sorts plus a linear merge.</p>
+    </div>
+    <p>Picture the recursion as a tree: there are log₂ n levels of halving, and the merges on each level touch all n values once. So the total is n · log₂ n, in the best, average and worst case alike. The price is O(n) extra memory for the merged arrays.</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mi>log</mi><mi>n</mi><mo stretchy="false">)</mo></math> always.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math> for the merged arrays.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Dropping leftovers</strong>: after the main merge loop, one half still has values to copy.</li>
+            <li><strong>Splitting at the wrong point</strong>: copyOfRange's end index is exclusive.</li>
+            <li><strong>Using &lt; instead of ≤</strong> when merging: takes from the right on ties, which makes the sort unstable.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

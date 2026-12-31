@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Middle of the Linked List</title></head>
+<body>
+<!--
+    Theory tab for the Middle of the Linked List problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "middle-of-linked-list" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Send two pointers down the list: <em>slow</em> moves one node per step, <em>fast</em> moves two. Fast covers the list twice as quickly, so when it runs off the end, slow has covered half of it. One pass, no counting.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="middle-of-linked-list" data-viz-title="Slow and fast pointers"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>after</mi><mi>t</mi><mi>steps</mi><mo>:</mo><mspace width="0.6em"></mspace><mi>slow</mi><mo>=</mo><mi>t</mi><mo>,</mo><mspace width="0.6em"></mspace><mi>fast</mi><mo>=</mo><mn>2</mn><mi>t</mi></mrow></math>
+        <p>Fast stops once it can no longer move two nodes, which happens when 2t ≥ n − 1.</p>
+    </div>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>middle</mi><mi>index</mi><mo>=</mo><mo>⌊</mo><mfrac><mrow><mi>n</mi></mrow><mrow><mn>2</mn></mrow></mfrac><mo>⌋</mo></mrow></math>
+        <p>For n = 5 that is index 2 (the 3rd node); for n = 6 it is index 3, the second of the two middle nodes.</p>
+    </div>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math>: one pass.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math>: two pointers.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Wrong loop condition</strong>: checking fast.next.next stops one step early on even lengths.</li>
+            <li><strong>NullPointerException</strong>: test fast != null before fast.next.</li>
+            <li><strong>Counting first, then walking</strong>: works, but takes two passes.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

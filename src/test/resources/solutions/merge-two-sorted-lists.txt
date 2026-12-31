@@ -1,0 +1,14 @@
+        Node dummy = new Node(0);
+        Node tail = dummy;
+        while (first != null && second != null) {
+            if (first.val <= second.val) {
+                tail.next = first;
+                first = first.next;
+            } else {
+                tail.next = second;
+                second = second.next;
+            }
+            tail = tail.next;
+        }
+        tail.next = first != null ? first : second;
+        return dummy.next;

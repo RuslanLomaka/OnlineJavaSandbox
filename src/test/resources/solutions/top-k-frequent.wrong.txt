@@ -1,0 +1,8 @@
+        // Wrong on purpose: returns the k largest values, not the most frequent.
+        int[] distinct = Arrays.stream(nums).distinct().toArray();
+        Arrays.sort(distinct);
+        int[] result = new int[k];
+        for (int i = 0; i < k; i++) {
+            result[i] = distinct[distinct.length - 1 - i];
+        }
+        return result;

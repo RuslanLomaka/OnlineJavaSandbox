@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Daily Temperatures</title></head>
+<body>
+<!--
+    Theory tab for the Daily Temperatures problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "daily-temperatures" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        Keep a stack of days that are still waiting for a warmer day. Their temperatures go down from bottom to top (a <em>monotonic stack</em>). Each new day pops every colder day off the top, because it is the warmer day they were waiting for.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="daily-temperatures" data-viz-title="Monotonic stack of waiting days"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><msub><mi>answer</mi><mi>i</mi></msub><mo>=</mo><mi>min</mi><mo>{</mo><mi>j</mi><mo>−</mo><mi>i</mi><mo>:</mo><mi>j</mi><mo>&gt;</mo><mi>i</mi><mo>,</mo><msub><mi>t</mi><mi>j</mi></msub><mo>&gt;</mo><msub><mi>t</mi><mi>i</mi></msub><mo>}</mo></mrow></math>
+        <p>If no such j exists, answer<sub>i</sub> = 0.</p>
+    </div>
+    <p>Every index is pushed once and popped at most once. Even though there is a loop inside a loop, the inner loop runs at most n times in total, so the whole scan is O(n). This is called an <em>amortised</em> bound.</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math> amortised.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math> for the stack.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Only checking the next day</strong>: the warmer day can be far away.</li>
+            <li><strong>Popping on equal temperatures</strong>: equal is not warmer, so use &lt;, not ≤.</li>
+            <li><strong>Checking every later day</strong>: correct but <math><mi>O</mi><mo stretchy="false">(</mo><msup><mi>n</mi><mn>2</mn></msup><mo stretchy="false">)</mo></math>.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

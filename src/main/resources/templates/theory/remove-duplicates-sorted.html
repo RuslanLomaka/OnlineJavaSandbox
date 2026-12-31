@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head><title>Theory: Remove Duplicates from Sorted Array</title></head>
+<body>
+<!--
+    Theory tab for the Remove Duplicates from Sorted Array problem (included by problem.html as
+    theory/{slug} :: theory). th:inline="none" stops Thymeleaf reading
+    text like [[1, 2]] as an inline expression. Math is native MathML; the
+    animation is the "remove-duplicates-sorted" tracer in /js/theory/tracers.js.
+-->
+<th:block th:fragment="theory" th:inline="none">
+
+    <h2>The idea</h2>
+    <p class="theory-lead">
+        A slow pointer marks the end of the deduplicated part; a fast pointer reads ahead. In a sorted array all copies of a value sit together, so a value is new exactly when it differs from the last value written. Copy it there and move the slow pointer on.
+    </p>
+
+    <h2>Watch it work</h2>
+    <div class="viz" data-viz="remove-duplicates-sorted" data-viz-title="Read pointer and write pointer"></div>
+
+    <h2>The math</h2>
+    <div class="theory-math">
+        <math display="block"><mrow><mi>nums</mi><mo stretchy="false">[</mo><mn>0</mn><mo>.</mo><mo>.</mo><mi>k</mi><mo stretchy="false">)</mo><mo>=</mo><mi>distinct</mi><mo stretchy="false">(</mo><mi>nums</mi><mo stretchy="false">[</mo><mn>0</mn><mo>.</mo><mo>.</mo><mi>i</mi><mo stretchy="false">)</mo><mo stretchy="false">)</mo></mrow></math>
+        <p>After reading i values, the first k positions hold the distinct values seen so far, in order.</p>
+    </div>
+    <p>The write position k never passes the read position i, so writing never destroys a value that hasn't been read. Each value is read once: O(n) time with two integers of extra space.</p>
+
+    <h2>Complexity</h2>
+    <table class="theory-table">
+        <tbody>
+            <tr><th scope="row">Time</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mi>n</mi><mo stretchy="false">)</mo></math>.</td></tr>
+            <tr><th scope="row">Extra space</th><td><math><mi>O</mi><mo stretchy="false">(</mo><mn>1</mn><mo stretchy="false">)</mo></math>.</td></tr>
+        </tbody>
+    </table>
+
+    <div class="theory-pitfalls">
+        <h3>Common mistakes</h3>
+        <ul>
+            <li><strong>Only counting</strong>: the distinct values must also be moved to the front.</li>
+            <li><strong>Comparing with nums[i − 1] while writing</strong>: works here, but comparing with the last <em>written</em> value is the version that generalises.</li>
+            <li><strong>Empty array</strong>: return 0, not 1.</li>
+        </ul>
+    </div>
+
+</th:block>
+</body>
+</html>

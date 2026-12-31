@@ -1,0 +1,13 @@
+        long lo = 0;
+        long hi = x;
+        long answer = 0;
+        while (lo <= hi) {
+            long mid = (lo + hi) / 2;
+            if (mid * mid <= x) {
+                answer = mid;
+                lo = mid + 1;
+            } else {
+                hi = mid - 1;
+            }
+        }
+        return (int) answer;

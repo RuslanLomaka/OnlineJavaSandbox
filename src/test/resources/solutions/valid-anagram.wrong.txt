@@ -1,0 +1,10 @@
+        // Wrong on purpose: comparing sets of letters ignores how often each appears.
+        Set<Character> a = new HashSet<>();
+        Set<Character> b = new HashSet<>();
+        for (char c : s.toCharArray()) {
+            a.add(c);
+        }
+        for (char c : t.toCharArray()) {
+            b.add(c);
+        }
+        return a.equals(b);

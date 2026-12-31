@@ -1,0 +1,7 @@
+        // Wrong on purpose: the key keeps each letter once, so counts are ignored.
+        Map<String, List<String>> groups = new LinkedHashMap<>();
+        for (String word : words) {
+            String key = new TreeSet<>(word.chars().boxed().toList()).toString();
+            groups.computeIfAbsent(key, k -> new ArrayList<>()).add(word);
+        }
+        return new ArrayList<>(groups.values());

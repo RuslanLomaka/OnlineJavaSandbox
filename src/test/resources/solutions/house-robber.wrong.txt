@@ -1,0 +1,11 @@
+        // Wrong on purpose: compares only the even houses with the odd houses.
+        int even = 0;
+        int odd = 0;
+        for (int i = 0; i < houses.length; i++) {
+            if (i % 2 == 0) {
+                even += houses[i];
+            } else {
+                odd += houses[i];
+            }
+        }
+        return Math.max(even, odd);

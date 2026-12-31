@@ -1,0 +1,20 @@
+        PriorityQueue<int[]> heap = new PriorityQueue<>(Comparator.comparingInt(e -> e[0]));
+        int total = 0;
+        for (int row = 0; row < arrays.length; row++) {
+            total += arrays[row].length;
+            if (arrays[row].length > 0) {
+                heap.add(new int[]{arrays[row][0], row, 0});
+            }
+        }
+        int[] result = new int[total];
+        int k = 0;
+        while (!heap.isEmpty()) {
+            int[] entry = heap.poll();
+            result[k++] = entry[0];
+            int row = entry[1];
+            int next = entry[2] + 1;
+            if (next < arrays[row].length) {
+                heap.add(new int[]{arrays[row][next], row, next});
+            }
+        }
+        return result;
