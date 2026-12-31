@@ -1,0 +1,6 @@
+# The build only copies pom.xml and src/ (see Dockerfile); this keeps secrets
+# and local build output out of the build context even if that changes.
+.env
+.git
+target
+.idea

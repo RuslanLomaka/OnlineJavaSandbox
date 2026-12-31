@@ -67,6 +67,37 @@ export function summarize(text) {
     return { state: "idle", label: "" };
 }
 
+/**
+ * Turns a run endpoint's response into the text to show in the console.
+ * A successful response is shown as is. An error becomes one line,
+ * "Error (status): reason": the reason comes from the server's
+ * problem+json "detail" (e.g. the 429 run limit or the 413 size limit),
+ * and an HTML error page (e.g. Cloudflare's 524 when a run takes too long)
+ * is replaced by a short message instead of being dumped as markup.
+ *
+ * @param {{ok: boolean, status: number, headers: {get(name: string): (string|null)},
+ *   text(): Promise<string>}} response a fetch Response
+ * @returns {Promise<string>} text for renderConsole
+ */
+export async function responseMessage(response) {
+    const body = await response.text();
+    if (response.ok) {
+        return body;
+    }
+    const type = response.headers.get("Content-Type") ?? "";
+    let reason = body.trim();
+    if (type.includes("json")) {
+        try {
+            reason = JSON.parse(body).detail || reason;
+        } catch (ignored) {
+            // Not valid JSON after all; show the raw body.
+        }
+    } else if (type.includes("html")) {
+        reason = "The server took too long to answer or is unavailable. Please try again.";
+    }
+    return `Error (${response.status}): ${reason}`;
+}
+
 /** Badge text shown in place of [PASS] / [FAIL] / [ERROR]. */
 const BADGES = { pass: "PASS", fail: "FAIL", error: "ERROR" };
 

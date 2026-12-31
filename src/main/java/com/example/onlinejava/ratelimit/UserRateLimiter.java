@@ -10,7 +10,8 @@ import org.springframework.web.server.ResponseStatusException;
 
 /**
  * Token-bucket rate limits per user and action (Bucket4j), so one account
- * can't flood discussions or fill the database with uploads.
+ * can't flood discussions, fill the database with uploads or monopolize the
+ * code sandbox.
  *
  * <p>Buckets live in memory, which fits the single-instance deployment; idle
  * buckets are evicted after an hour. Moving to several instances would mean
@@ -30,7 +31,13 @@ public class UserRateLimiter {
     /** Adding or removing a reaction. */
     REACTION(30, Duration.ofMinutes(1)),
     /** Uploading a screenshot. */
-    UPLOAD(10, Duration.ofMinutes(10));
+    UPLOAD(10, Duration.ofMinutes(10)),
+    /**
+     * Running code ({@code POST /sandbox/run} or {@code /problems/{slug}/run}).
+     * Without it one account could keep every execution slot busy and lock
+     * everyone else out.
+     */
+    RUN(10, Duration.ofMinutes(1));
 
     private final int capacity;
 
