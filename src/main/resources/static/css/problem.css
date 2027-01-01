@@ -209,6 +209,7 @@ body.workspace-page {
 /* Problem metadata container. */
 .problem-meta {
     display: flex;
+    align-items: center;
     gap: 8px;
     flex-wrap: wrap;
     margin-bottom: 14px;
@@ -239,10 +240,6 @@ body.workspace-page {
 }
 
 /* The topic the problem belongs to, as a quiet link. */
-.problem-meta {
-    align-items: center;
-}
-
 .problem-meta a {
     color: var(--text-muted);
     font-size: 13px;
