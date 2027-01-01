@@ -68,13 +68,14 @@ class PageControllerTest {
   }
 
   @Test
-  void overviewListsBothSections() throws Exception {
+  void overviewShowsBothSectionsAsTopicTiles() throws Exception {
     mockMvc.perform(get("/problems"))
         .andExpect(status().isOk())
         .andExpect(view().name("problems"))
         .andExpect(content().string(containsString("Data Structures")))
         .andExpect(content().string(containsString("Algorithms")))
-        .andExpect(content().string(containsString("/problems/sorting/bubble-sort")));
+        .andExpect(content().string(containsString("href=\"/problems/sorting\"")))
+        .andExpect(content().string(containsString("4 problems")));
   }
 
   @Test

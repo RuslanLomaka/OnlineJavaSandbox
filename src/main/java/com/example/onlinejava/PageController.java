@@ -1,5 +1,6 @@
 package com.example.onlinejava;
 
+import com.example.onlinejava.problem.Difficulty;
 import com.example.onlinejava.problem.Problem;
 import com.example.onlinejava.problem.ProblemRegistry;
 import com.example.onlinejava.problem.Topic;
@@ -56,12 +57,44 @@ public class PageController {
   }
 
   /**
-   * A topic with its problems, for listing pages.
+   * A topic with its problems, for listing pages. The overview's topic
+   * tiles show only the per-difficulty counts; topic pages list the problems.
    *
    * @param topic the topic
    * @param problems problems in display order (may be empty)
    */
   public record TopicView(Topic topic, List<Problem> problems) {
+
+    /**
+     * Returns how many of the topic's problems are easy.
+     *
+     * @return the number of easy problems
+     */
+    public long easyCount() {
+      return countOf(Difficulty.EASY);
+    }
+
+    /**
+     * Returns how many of the topic's problems are medium.
+     *
+     * @return the number of medium problems
+     */
+    public long mediumCount() {
+      return countOf(Difficulty.MEDIUM);
+    }
+
+    /**
+     * Returns how many of the topic's problems are hard.
+     *
+     * @return the number of hard problems
+     */
+    public long hardCount() {
+      return countOf(Difficulty.HARD);
+    }
+
+    private long countOf(final Difficulty difficulty) {
+      return problems.stream().filter(p -> p.getDifficulty() == difficulty).count();
+    }
   }
 
   /**
@@ -76,7 +109,7 @@ public class PageController {
   }
 
   /**
-   * Displays every topic of both sections with its problems.
+   * Displays every topic of both sections as a tile with its problem counts.
    *
    * @return the overview page
    */
