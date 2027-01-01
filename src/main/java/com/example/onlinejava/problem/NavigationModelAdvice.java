@@ -9,32 +9,32 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ModelAttribute;
 
 /**
- * Supplies the navbar's "Data Structures" and "Algorithms" menus to every page
- * as the {@code navSections} model attribute, and the list of every problem
- * for the search palette (Ctrl/Cmd+K or {@code /}, {@code /js/nav.js}) as
+ * Supplies the navbar's search palette (Ctrl/Cmd+K or {@code /},
+ * {@code /js/nav.js}) with every topic, grouped by section, as the
+ * {@code navSections} model attribute, and with every problem as
  * {@code navProblems}.
  *
- * <p>Problems are registered at startup and never change, so the menu model is
+ * <p>Problems are registered at startup and never change, so both lists are
  * built once and reused.
  */
 @ControllerAdvice(annotations = Controller.class)
 public class NavigationModelAdvice {
 
   /**
-   * One navbar menu.
+   * One section of topics (Data Structures or Algorithms).
    *
-   * @param title menu title
-   * @param topics topics in menu order
+   * @param title section title
+   * @param topics topics in display order
    */
   public record NavSection(String title, List<NavTopic> topics) {
   }
 
   /**
-   * One menu entry.
+   * One topic entry.
    *
    * @param title topic title
    * @param path topic page URL
-   * @param problemCount number of problems in the topic (0 shows as "soon")
+   * @param problemCount number of problems in the topic
    */
   public record NavTopic(String title, String path, int problemCount) {
   }
@@ -54,10 +54,10 @@ public class NavigationModelAdvice {
   private final List<NavProblem> problems;
 
   /**
-   * Builds the menu model.
+   * Builds the palette model.
    *
    * @param registry problem registry; absent in web-layer test slices that
-   *     don't load it, in which case the menus and the palette are empty
+   *     don't load it, in which case the palette is empty
    */
   public NavigationModelAdvice(final ObjectProvider<ProblemRegistry> registry) {
     final ProblemRegistry available = registry.getIfAvailable();
@@ -79,7 +79,7 @@ public class NavigationModelAdvice {
   }
 
   /**
-   * Returns the navbar menus.
+   * Returns the topics grouped by section, for the search palette.
    *
    * @return sections in display order
    */

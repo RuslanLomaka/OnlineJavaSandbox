@@ -5,10 +5,9 @@
 <body>
 
 <!--
-    Shared navbar. The "Data Structures" and "Algorithms" menus come from
-    navSections (NavigationModelAdvice). They are <details> elements, so they
-    open and close without JavaScript; /js/nav.js only adds "close on outside
-    click / Escape".
+    Shared navbar: Sandbox, Problems and the search button. There are no
+    per-section dropdown menus; the Problems page shows every topic as a
+    tile, and the search palette lists every topic and problem.
 
     The search button opens the problem palette (<dialog id="palette">):
     every problem, topic and page as a link, filtered as you type. Ctrl+K
@@ -47,26 +46,8 @@
                 Sandbox
             </a>
 
-            <details class="nav-menu"
-                     th:each="section : ${navSections}">
-
-                <summary th:text="${section.title}">Data Structures</summary>
-
-                <ul class="nav-menu-list">
-                    <li th:each="topic : ${section.topics}">
-                        <a th:href="@{${topic.path}}"
-                           th:classappend="${topic.problemCount == 0} ? 'nav-topic-empty'">
-                            <span th:text="${topic.title}">Topic</span>
-                            <span class="nav-count"
-                                  th:text="${topic.problemCount == 0} ? 'soon' : ${topic.problemCount}">1</span>
-                        </a>
-                    </li>
-                </ul>
-
-            </details>
-
             <a th:href="@{/problems}">
-                All problems
+                Problems
             </a>
 
         </div>

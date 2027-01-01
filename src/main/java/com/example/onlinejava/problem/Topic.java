@@ -45,7 +45,7 @@ public enum Topic {
       "Making the locally best choice at each step.");
 
   /**
-   * The two top-level navbar menus.
+   * The two groups of topics on the problems overview and in search.
    */
   public enum Section {
     DATA_STRUCTURES("Data Structures"),

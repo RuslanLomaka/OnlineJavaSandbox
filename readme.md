@@ -26,7 +26,7 @@ It's deliberately unfinished and honest about it — see [Current limitations](#
 
 - Sign in with GitHub (OAuth2); a database user is created on first login and refreshed on every later one.
 - Write, format, and run Java in the browser, then see automatic pass/fail test results in a terminal-style, colour-coded console.
-- Solve structured Java problems grouped into two navbar menus: **Data Structures** (Arrays, Strings, Hash Maps & Sets, Stacks & Queues, Linked Lists, Trees, Graphs, Heaps) and **Algorithms** (Sorting, Searching, Two Pointers, Sliding Window, Recursion & Backtracking, Dynamic Programming, Greedy). Fifty-eight problems are live today, three or four per topic, each with a **Theory** tab that explains the idea and the math and steps through an animation of the algorithm.
+- Solve structured Java problems grouped into two sections: **Data Structures** (Arrays, Strings, Hash Maps & Sets, Stacks & Queues, Linked Lists, Trees, Graphs, Heaps) and **Algorithms** (Sorting, Searching, Two Pointers, Sliding Window, Recursion & Backtracking, Dynamic Programming, Greedy). Fifty-eight problems are live today, three or four per topic, each with a **Theory** tab that explains the idea and the math and steps through an animation of the algorithm.
 - Find any problem or topic from the navbar search (Ctrl/Cmd+K or `/`), and move between problems with previous/next links. The problem page is a split workspace with a draggable divider; on phones a bottom tab bar switches between problem, theory, code and results.
 - Discuss each problem with other users: threaded replies, Markdown with copyable syntax-highlighted code blocks, emoji, six fixed reactions, and pasted or dropped screenshots.
 
