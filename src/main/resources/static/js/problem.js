@@ -60,7 +60,7 @@ tabs.forEach((tab, i) => {
     });
 });
 
-// "Open the Theory tab" links inside the description.
+// "Read the theory" links inside the description open the Theory tab.
 document.querySelectorAll("[data-open-tab]").forEach((button) => {
     button.addEventListener("click", () => selectTab(document.getElementById(button.dataset.openTab)));
 });
@@ -188,7 +188,7 @@ try {
     runTestsButton.disabled = true;
 }
 
-// Shows the number of discussion posts next to the "Discussion" link.
+// Shows the number of discussion posts as a small badge in the "Discussion" tab.
 const discussionLink = document.getElementById("discussionLink");
 if (discussionLink) {
     fetch(`/api/problems/${encodeURIComponent(slug)}/summary`, {
@@ -196,8 +196,10 @@ if (discussionLink) {
     })
         .then((response) => (response.ok ? response.json() : null))
         .then((summary) => {
-            if (summary) {
-                discussionLink.textContent = `💬 Discussion (${summary.postCount})`;
+            const badge = document.getElementById("discussionCount");
+            if (summary && badge) {
+                badge.textContent = String(summary.postCount);
+                badge.hidden = false;
             }
         })
         .catch(() => {

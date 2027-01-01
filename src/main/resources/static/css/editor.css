@@ -2,13 +2,13 @@
 
 .code-editor {
     height: 430px;
-    border: 1px solid #414650;
+    border: 1px solid var(--border-strong);
     border-radius: 6px 6px 0 0;
     overflow: hidden;
 }
 
 .code-editor:focus-within {
-    border-color: #6b7280;
+    border-color: var(--text-faint);
 }
 
 .editor-status {
@@ -18,20 +18,20 @@
     gap: 6px 16px;
     min-height: 28px;
     padding: 5px 10px;
-    background: #1b1f25;
-    border: 1px solid #414650;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
     border-top: none;
     border-radius: 0 0 6px 6px;
-    color: #8b949e;
+    color: var(--text-muted);
     font-size: 12px;
 }
 
 .editor-status-message[data-level="ok"] {
-    color: #73ff73;
+    color: var(--accent);
 }
 
 .editor-status-message[data-level="error"] {
-    color: #ff7b72;
+    color: var(--hard);
 }
 
 .editor-toolbar-buttons {
@@ -41,29 +41,33 @@
     margin-top: 14px;
 }
 
+/* Secondary actions (Format): a quiet outlined button. */
 .editor-button {
-    padding: 9px 16px;
-    border: 1px solid #414650;
-    border-radius: 5px;
-    background: #20242b;
-    color: #e6e6e6;
+    padding: 6px 14px;
+    border: 1px solid var(--border-strong);
+    border-radius: 6px;
+    background: none;
+    color: var(--text-muted);
     font-family: inherit;
-    font-size: 14px;
+    font-size: 13px;
     cursor: pointer;
 }
 
 .editor-button:hover {
-    border-color: #6b7280;
+    background: var(--surface-3);
+    color: var(--text);
 }
 
+/* The main action (Run): the one filled, accent-coloured button. */
 .editor-button.primary {
-    border-color: #238636;
-    background: #238636;
+    border-color: var(--accent-strong);
+    background: var(--accent-strong);
     color: #ffffff;
+    font-weight: 600;
 }
 
 .editor-button.primary:hover {
-    background: #2ea043;
+    background: #26b35c;
 }
 
 .editor-button:disabled {
@@ -74,18 +78,18 @@
 /* Shown until Monaco has loaded (or if it fails to). */
 .editor-loading {
     padding: 16px;
-    color: #8b949e;
+    color: var(--text-muted);
 }
 
-/* ---------- Terminal-style console (program output / test results) ---------- */
+/* ---------- Console panel (program output / test results) ---------- */
 
 .terminal {
     margin-top: 18px;
-    border: 1px solid #30363d;
+    border: 1px solid var(--border);
     border-radius: 8px;
     overflow: hidden;
-    background: #0d1117;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.35);
+    background: var(--bg);
+    box-shadow: none;
 }
 
 /* Variant attached to the bottom of the problem page's editor panel. */
@@ -101,33 +105,13 @@
     align-items: center;
     gap: 12px;
     padding: 8px 12px;
-    background: #161b22;
-    border-bottom: 1px solid #30363d;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
     font-size: 13px;
 }
 
-.terminal-dots {
-    display: inline-flex;
-    gap: 6px;
-}
-
-.terminal-dots i {
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    background: #ff5f57;
-}
-
-.terminal-dots i:nth-child(2) {
-    background: #febc2e;
-}
-
-.terminal-dots i:nth-child(3) {
-    background: #28c840;
-}
-
 .terminal-title {
-    color: #c9d1d9;
+    color: var(--text);
     font-weight: 600;
 }
 
@@ -150,7 +134,7 @@
 
 .terminal-status[data-state="fail"] {
     background: rgba(248, 81, 73, 0.18);
-    color: #ff7b72;
+    color: var(--hard);
 }
 
 .terminal-status[data-state="running"] {
@@ -164,8 +148,8 @@
     margin: 0;
     padding: 12px 16px;
     overflow: auto;
-    color: #c9d1d9;
-    font-family: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+    color: var(--text);
+    font-family: var(--font-mono);
     font-size: 13px;
     line-height: 1.55;
     white-space: pre-wrap;
@@ -178,17 +162,17 @@
 
 /* Line colours (classes from console-output.js classifyLine). */
 .console-meta {
-    color: #8b949e;
+    color: var(--text-muted);
     font-style: italic;
 }
 
 .console-pass {
-    color: #c9d1d9;
+    color: var(--text);
 }
 
 .console-fail,
 .console-error {
-    color: #ff7b72;
+    color: var(--hard);
 }
 
 .console-expected {
@@ -214,7 +198,7 @@
 }
 
 .console-trace {
-    color: #8b949e;
+    color: var(--text-muted);
 }
 
 .console-exit-ok {
@@ -222,7 +206,7 @@
 }
 
 .console-exit-fail {
-    color: #ff7b72;
+    color: var(--hard);
 }
 
 .console-badge {
@@ -233,7 +217,7 @@
     font-size: 11px;
     font-weight: 700;
     text-align: center;
-    color: #0d1117;
+    color: #0b0d10;
 }
 
 .console-badge-pass {
@@ -241,7 +225,7 @@
 }
 
 .console-badge-fail {
-    background: #ff7b72;
+    background: var(--hard);
 }
 
 .console-badge-error {

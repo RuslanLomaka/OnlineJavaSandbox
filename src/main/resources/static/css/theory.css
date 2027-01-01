@@ -56,7 +56,7 @@
 /* The one-sentence idea at the top of every theory. */
 .theory-lead {
     padding: 14px 16px;
-    border-left: 3px solid #73ff73;
+    border-left: 3px solid var(--accent);
     border-radius: 0 8px 8px 0;
     background: #1d2a21;
     color: #e6efe8 !important;
@@ -242,7 +242,7 @@
 }
 
 .viz-cell[data-state="found"] {
-    border-color: #73ff73;
+    border-color: var(--accent);
     background: #24863d;
     color: #ffffff;
     font-weight: 700;
@@ -334,8 +334,8 @@
 }
 
 .viz-button:hover:not(:disabled) {
-    border-color: #73ff73;
-    color: #73ff73;
+    border-color: var(--accent);
+    color: var(--accent);
 }
 
 .viz-button:disabled {

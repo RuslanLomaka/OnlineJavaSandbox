@@ -52,10 +52,11 @@
                         aria-selected="false" tabindex="-1">Theory</button>
             </div>
 
-            <!-- Link to the problem's discussion; problem.js adds the post count. -->
+            <!-- Link to the problem's discussion, styled like a tab; problem.js
+                 fills in the post-count badge. -->
             <a id="discussionLink"
                class="pane-tab-link"
-               th:href="@{${problem.path} + '/discussion'}">💬 Discussion</a>
+               th:href="@{${problem.path} + '/discussion'}">Discussion<span class="tab-count" id="discussionCount" hidden></span></a>
 
             <!-- Previous / next problem in site order (PageController). -->
             <nav class="problem-stepper" aria-label="Other problems">
@@ -82,11 +83,13 @@
                  class="problem-description"
                  aria-labelledby="tabDescription">
 
-                <!-- Displays problem metadata. -->
+                <!-- Difficulty (coloured pill) and the topic it belongs to. -->
                 <div class="problem-meta">
-                    <span th:text="${problem.difficulty}"></span>
+                    <span class="difficulty-pill"
+                          th:classappend="'difficulty-pill-' + ${#strings.toLowerCase(problem.difficulty)}"
+                          th:text="${#strings.capitalize(#strings.toLowerCase(problem.difficulty))}">Easy</span>
                     <a th:href="@{${problem.topic.path()}}"
-                       th:text="${problem.topic.section().title()} + ' › ' + ${problem.topic.title()}">Topic</a>
+                       th:text="${problem.topic.section().title()} + ' · ' + ${problem.topic.title()}">Topic</a>
                 </div>
 
                 <!-- Displays the problem title. -->
@@ -97,9 +100,9 @@
 
                 <!-- Points beginners at the theory before they start. -->
                 <p class="theory-nudge">
-                    New to this idea? Open the
-                    <button type="button" class="link-button" data-open-tab="tabTheory">Theory tab</button>:
-                    it explains the math and animates the algorithm step by step.
+                    New to this idea?
+                    <button type="button" class="link-button" data-open-tab="tabTheory">Read the theory</button>
+                    with a step-by-step animation.
                 </p>
 
                 <h2>Requirements</h2>
@@ -186,7 +189,7 @@
 
             <div class="language-selector">
                 <span>Java</span>
-                <span class="language-version">(21)</span>
+                <span class="language-version">21</span>
             </div>
 
             <div class="execution-bar">
@@ -219,11 +222,10 @@
         </div>
         <div id="editorStatus" class="editor-status"></div>
 
-        <!-- Test results, terminal style (coloured by /js/console-output.js). -->
+        <!-- Test results, in a console panel (coloured by /js/console-output.js). -->
         <section class="terminal terminal-docked" aria-label="Test results">
             <div class="terminal-header">
-                <span class="terminal-dots" aria-hidden="true"><i></i><i></i><i></i></span>
-                <span class="terminal-title">Test Results</span>
+                <span class="terminal-title">Test results</span>
                 <span id="testStatus" class="terminal-status"></span>
             </div>
             <pre id="testConsole" class="terminal-body" aria-live="polite"><span class="console-line console-meta">Waiting for your solution...</span></pre>

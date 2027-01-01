@@ -57,17 +57,17 @@ Two mutually exclusive `SecurityFilterChain` beans in `com.example.onlinejava.se
 - `SecurityConfig` (`@Profile("!dev")`): OAuth2 login required for everything except `/`, `/index.html`, `/css/login.css`, `/manifest.json`, `/icons/**`, `/oauth2/**`, `/login/**` and the privacy policy (`/datenschutz.html`, `/css/legal.css`). CSRF protection covers every state-changing request, the two run endpoints included (their `fetch` calls send `csrfHeaders()`), and the session cookie is `SameSite=Lax`.
 - `DevSecurityConfig` (`@Profile("dev")`): permits everything, disables CSRF entirely, and signs requests in as the `local-dev` user. Local-only.
 
-`user.CurrentUserModelAdvice` adds the signed-in user's login to every page model as `username` (used by the navbar).
+`user.CurrentUserModelAdvice` adds the signed-in user's login to every page model as `username` (shown in the navbar's avatar account menu, which also holds Log out).
 
 ### Problem pages
 
 Every problem is a `ProblemDefinition` class (in `problem.datastructures` or `problem.algorithms`) tagged with a `problem.Topic` and registered in `problem.ProblemRegistry`. It's rendered by one route (`/problems/{topicSlug}/{slug}`), one template (`problem.html`) and one script (`problem.js`); old category URLs get a 301 via `Redirects.permanent`. The hidden-test harness is built server-side by `buildTestSource`; new problems should use `problem.HarnessSource` (method signature plus `test(name, expected, actual)` cases as Java expressions, with `LINKED_LIST_HELPERS`/`TREE_HELPERS`, `testAnyOrder`/`testAnyOrderDeep` for order-insensitive results and `forbidBuiltInSort` for sorting problems) rather than a hand-written harness. Every new problem needs reference solutions at `src/test/resources/solutions/{slug}.txt` and `{slug}.wrong.txt` (method bodies), or `HarnessVerificationTest` fails. Never add one-off problem pages.
 
-`Topic` (with its `Section`: Data Structures / Algorithms) drives the navbar menus (`problem.NavigationModelAdvice`), the `/problems` overview and the `/problems/{topicSlug}` topic pages. Topic slugs are public URLs.
+`Topic` (with its `Section`: Data Structures / Algorithms) drives the `/problems` overview, the search palette's topic entries (`problem.NavigationModelAdvice`) and the `/problems/{topicSlug}` topic pages. Topic slugs are public URLs.
 
 - **Layout:** `problem.html` is an app shell. The page itself never scrolls (`body` is `100dvh`, `overflow: hidden`); the problem pane and the editor scroll on their own, split by a draggable divider (`problem.css`, `problem.js`). On phones (≤ 900px) a bottom tab bar shows one view at a time: problem, theory, code or results. Monaco has `alwaysConsumeMouseWheel: false` so the wheel isn't trapped.
 - **Theory tab:** every problem needs `templates/theory/{slug}.html` with a `theory` fragment (MathML for the math, `th:inline="none"`) and at least one `data-viz="{slug}"` step-through animation. Its tracer lives in `static/js/theory/tracers.js`: a pure function that runs the real algorithm and returns frames, which `viz-player.js` plays. `ProblemTheoryTest`, `PageControllerTest` and `src/test/js/theory-tracers.test.mjs` fail if any of these are missing.
-- **Navigation:** previous/next links follow `ProblemRegistry.problemsInOrder()` (site order). The navbar's search palette (`fragments/navbar.html`, `nav.js`; Ctrl/Cmd+K or `/`) lists every problem and topic from the `navProblems` model attribute.
+- **Navigation:** previous/next links follow `ProblemRegistry.problemsInOrder()` (site order). The navbar's search palette (`fragments/navbar.html`, `nav.js`; Ctrl/Cmd+K or `/`) lists every problem and topic from the `navProblems` and `navSections` model attributes. The navbar has no per-section dropdown menus.
 
 ### Users, discussions and attachments
 
