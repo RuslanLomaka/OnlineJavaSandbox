@@ -22,28 +22,41 @@
     <h1 class="page-title">Java Problems</h1>
 
     <p class="page-description">
-        Practise Java by topic. Problems are grouped by the data structure they
-        use or the algorithm they teach, easiest first.
+        Pick a topic to see its problems. Topics are grouped by the data
+        structure they use or the algorithm they teach.
+        <span class="keyboard-hint">Press <kbd>Ctrl</kbd>&nbsp;<kbd>K</kbd> to search
+        every problem by name.</span>
     </p>
 
-    <!-- One block per section: Data Structures, then Algorithms. -->
+    <!-- One block per section: Data Structures, then Algorithms. Each topic
+         is a single tile linking to its topic page, which lists the problems;
+         the tile itself only shows how many there are of each difficulty. -->
     <section class="problem-section"
              th:each="section : ${sections}"
              th:attr="aria-label=${section.title}">
 
         <h2 class="section-title" th:text="${section.title}">Data Structures</h2>
 
-        <div class="section-grid">
-            <article class="section-card"
-                     th:each="view : ${section.topics}"
-                     th:classappend="${#lists.isEmpty(view.problems)} ? 'section-card-empty'">
-                <h3>
-                    <a th:href="@{${view.topic.path()}}"
-                       th:text="${view.topic.title()}">Topic</a>
-                </h3>
-                <p th:text="${view.topic.description()}">Description</p>
-                <th:block th:replace="~{fragments/problem-list :: problemList(${view.problems})}"></th:block>
-            </article>
+        <div class="topic-grid">
+            <a class="topic-tile"
+               th:each="view : ${section.topics}"
+               th:href="@{${view.topic.path()}}"
+               th:classappend="${#lists.isEmpty(view.problems)} ? 'topic-tile-empty'">
+                <span class="topic-tile-title" th:text="${view.topic.title()}">Topic</span>
+                <span class="topic-tile-description"
+                      th:text="${view.topic.description()}">Description</span>
+                <span class="topic-tile-meta" th:if="${#lists.isEmpty(view.problems)}">Coming soon</span>
+                <span class="topic-tile-meta" th:unless="${#lists.isEmpty(view.problems)}">
+                    <span class="topic-tile-count"
+                          th:text="${#lists.size(view.problems)} + (${#lists.size(view.problems)} == 1 ? ' problem' : ' problems')">4 problems</span>
+                    <span class="difficulty-easy" th:if="${view.easyCount() > 0}"
+                          th:text="${view.easyCount()} + ' easy'">2 easy</span>
+                    <span class="difficulty-medium" th:if="${view.mediumCount() > 0}"
+                          th:text="${view.mediumCount()} + ' medium'">2 medium</span>
+                    <span class="difficulty-hard" th:if="${view.hardCount() > 0}"
+                          th:text="${view.hardCount()} + ' hard'">0 hard</span>
+                </span>
+            </a>
         </div>
 
     </section>
