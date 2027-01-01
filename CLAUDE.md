@@ -57,7 +57,7 @@ Two mutually exclusive `SecurityFilterChain` beans in `com.example.onlinejava.se
 - `SecurityConfig` (`@Profile("!dev")`): OAuth2 login required for everything except `/`, `/index.html`, `/css/login.css`, `/manifest.json`, `/icons/**`, `/oauth2/**`, `/login/**` and the privacy policy (`/datenschutz.html`, `/css/legal.css`). CSRF protection covers every state-changing request, the two run endpoints included (their `fetch` calls send `csrfHeaders()`), and the session cookie is `SameSite=Lax`.
 - `DevSecurityConfig` (`@Profile("dev")`): permits everything, disables CSRF entirely, and signs requests in as the `local-dev` user. Local-only.
 
-`user.CurrentUserModelAdvice` adds the signed-in user's login to every page model as `username` (used by the navbar).
+`user.CurrentUserModelAdvice` adds the signed-in user's login to every page model as `username` (shown in the navbar's avatar account menu, which also holds Log out).
 
 ### Problem pages
 

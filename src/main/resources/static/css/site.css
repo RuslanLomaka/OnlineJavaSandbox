@@ -1,3 +1,35 @@
+/* ============================================================
+   DESIGN TOKENS
+   ------------------------------------------------------------
+   One quiet dark palette and one accent colour for the whole
+   site. The interface uses a sans-serif font; code, examples,
+   keys and terminal output use --font-mono.
+   ============================================================ */
+
+:root {
+    --bg: #0e1013;
+    --surface: #15181d;
+    --surface-2: #1b1f26;
+    --surface-3: #232833;
+    --border: #262b34;
+    --border-strong: #353b47;
+    --text: #e7e9ee;
+    --text-muted: #9aa2b1;
+    --text-faint: #6b7280;
+    --accent: #4ade80;
+    --accent-strong: #22a052;
+    --accent-soft: rgba(74, 222, 128, 0.12);
+    --link: #8ab4ff;
+    --easy: #4ade80;
+    --medium: #f5c451;
+    --hard: #ff7b72;
+    --radius: 8px;
+    --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue",
+        Arial, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Consolas, "Courier New",
+        monospace;
+}
+
 * {
     box-sizing: border-box;
 }
@@ -16,65 +48,170 @@
 
 body {
     margin: 0;
-    background: #151515;
-    color: #eeeeee;
-    font-family: Consolas, monospace;
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: 15px;
+    -webkit-font-smoothing: antialiased;
 }
 
-.navbar {
-    min-height: 60px;
-    padding: 0 30px;
-    background: #20242b;
-    border-bottom: 1px solid #414650;
+code,
+pre,
+kbd,
+samp {
+    font-family: var(--font-mono);
+}
 
+/* ============================================================
+   NAVBAR
+   ============================================================ */
+
+.navbar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 30px;
+    gap: 16px;
+    min-height: 52px;
+    padding: 0 20px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
 }
 
 .navbar-left,
 .navbar-right {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 4px;
 }
 
-.navbar a {
+.navbar-links a {
     display: inline-flex;
     align-items: center;
-    padding: 10px 6px;
-    color: #eeeeee;
+    padding: 7px 12px;
+    border-radius: 6px;
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 500;
     text-decoration: none;
 }
 
-.navbar a:hover {
-    color: #73ff73;
+.navbar-links a:hover {
+    background: var(--surface-2);
+    color: var(--text);
 }
 
 .navbar .logo {
-    font-size: 19px;
-    font-weight: bold;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: 12px;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 700;
+    text-decoration: none;
 }
 
-.logout-button {
+.logo-mark {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 7px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* Account menu: an avatar that opens a small panel (fragments/navbar.html). */
+.user-menu {
+    position: relative;
+}
+
+.user-avatar {
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--surface-3);
+    border: 1px solid var(--border-strong);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    list-style: none;
+    cursor: pointer;
+    user-select: none;
+}
+
+.user-avatar::-webkit-details-marker {
+    display: none;
+}
+
+.user-avatar:hover,
+.user-menu[open] .user-avatar {
+    border-color: var(--accent);
+}
+
+.user-avatar:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+}
+
+.user-menu-panel {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    z-index: 60;
+    min-width: 200px;
+    padding: 6px;
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+.user-menu-name {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
     margin: 0;
-    padding: 10px 14px;
+    padding: 8px 10px 10px;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+}
+
+.user-menu-name span {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.user-menu form {
+    margin: 0;
+}
+
+.user-menu-item {
+    width: 100%;
+    margin-top: 6px;
+    padding: 8px 10px;
     border: none;
-    border-radius: 5px;
-    background: #b83a3a;
-    color: white;
-    font-family: inherit;
+    border-radius: 6px;
+    background: none;
+    color: var(--text);
+    font: inherit;
+    font-size: 14px;
+    text-align: left;
     cursor: pointer;
 }
 
-.logout-button:hover {
-    background: #d04848;
+.user-menu-item:hover,
+.user-menu-item:focus-visible {
+    background: var(--surface-3);
 }
 
-/* Mobile hamburger toggle for the rest of the navbar (site.css media query
-   below). Hidden and inert on desktop: .navbar-links renders as if these
-   two wrapper elements weren't there, so desktop layout is unaffected. */
+/* Mobile hamburger toggle for the navbar links (media query below).
+   Hidden and inert on desktop: .navbar-links renders as if these two
+   wrapper elements weren't there, so desktop layout is unaffected. */
 .navbar-toggle {
     display: none;
 }
@@ -104,7 +241,7 @@ body {
 
 .page-description {
     margin-top: 0;
-    color: #b7b7b7;
+    color: var(--text-muted);
     line-height: 1.6;
 }
 
@@ -120,73 +257,71 @@ body {
     justify-content: space-between;
     align-items: center;
 
-    padding: 17px 20px;
+    padding: 14px 18px;
 
-    background: #202020;
-    border: 1px solid #444;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
     border-radius: 6px;
 
-    color: #eeeeee;
+    color: var(--text);
     text-decoration: none;
 }
 
 .problem-link:hover {
-    border-color: #2ea043;
+    border-color: var(--accent);
 }
 
 .problem-difficulty {
-    color: #73ff73;
-    font-size: 14px;
+    font-size: 13px;
+    font-weight: 600;
 }
 
 .empty-section {
     margin-top: 25px;
     padding: 20px;
-    border: 1px dashed #555;
-    color: #aaaaaa;
+    border: 1px dashed var(--border-strong);
+    color: var(--text-muted);
 }
 
 @media (max-width: 850px) {
     .navbar {
-        flex-wrap: wrap;
-        padding: 12px 18px;
-    }
-
-    .navbar-left {
-        flex-wrap: wrap;
-        width: 100%;
+        position: relative;
+        padding: 0 14px;
     }
 
     .navbar-toggle {
         display: inline-flex;
         align-items: center;
-        padding: 10px 6px;
-        font-size: 22px;
+        padding: 6px 8px;
+        color: var(--text-muted);
+        font-size: 20px;
         line-height: 1;
     }
 
-    /* Collapsed by default; ":has()" reveals both when the toggle is open. */
-    .navbar-links,
-    .navbar-right {
+    /* The links drop down under the bar when the toggle is open. */
+    .navbar-links {
         display: none;
     }
 
     .navbar:has(.navbar-toggle[open]) .navbar-links {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        z-index: 55;
         display: flex;
         flex-direction: column;
-        align-items: flex-start;
-        width: 100%;
-        margin-top: 10px;
+        padding: 8px 10px 12px;
+        background: var(--bg);
+        border-bottom: 1px solid var(--border);
     }
 
-    .navbar:has(.navbar-toggle[open]) .navbar-right {
-        display: flex;
-        width: 100%;
-        justify-content: space-between;
-        align-items: center;
-        margin-top: 14px;
+    .navbar:has(.navbar-toggle[open]) .navbar-links a {
+        padding: 12px;
+        font-size: 15px;
     }
 }
+
 /* ---------- Problem overview & topic pages ---------- */
 
 .problem-section {
@@ -196,8 +331,8 @@ body {
 .section-title {
     margin: 36px 0 0;
     padding-bottom: 8px;
-    border-bottom: 1px solid #333333;
-    color: #eeeeee;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
 }
 
 /* Overview: one compact tile per topic; the problems are on its topic page. */
@@ -214,8 +349,8 @@ body {
     gap: 6px;
     padding: 16px 18px;
 
-    background: #202020;
-    border: 1px solid #3a3a3a;
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 7px;
     color: inherit;
     text-decoration: none;
@@ -225,18 +360,18 @@ body {
 
 .topic-tile:hover,
 .topic-tile:focus-visible {
-    border-color: #2ea043;
+    border-color: var(--accent);
     transform: translateY(-2px);
 }
 
 .topic-tile-title {
-    color: #73ff73;
+    color: var(--text);
     font-size: 17px;
     font-weight: 700;
 }
 
 .topic-tile-description {
-    color: #a8a8a8;
+    color: var(--text-muted);
     font-size: 13px;
     line-height: 1.4;
 }
@@ -251,7 +386,7 @@ body {
 }
 
 .topic-tile-count {
-    color: #dddddd;
+    color: var(--text);
 }
 
 .topic-tile-empty {
@@ -266,26 +401,26 @@ body {
 }
 
 .difficulty-easy {
-    color: #73ff73;
+    color: var(--easy);
 }
 
 .difficulty-medium {
-    color: #ffc857;
+    color: var(--medium);
 }
 
 .difficulty-hard {
-    color: #ff7b72;
+    color: var(--hard);
 }
 
 .breadcrumb {
     display: flex;
     gap: 8px;
-    color: #9a9a9a;
+    color: var(--text-muted);
     font-size: 14px;
 }
 
 .breadcrumb a {
-    color: #9ab8ff;
+    color: var(--link);
     text-decoration: none;
 }
 
@@ -301,16 +436,16 @@ body {
 .topic-chips a {
     display: inline-block;
     padding: 6px 12px;
-    border: 1px solid #444444;
+    border: 1px solid var(--border-strong);
     border-radius: 999px;
-    color: #dddddd;
+    color: var(--text);
     text-decoration: none;
     font-size: 14px;
 }
 
 .topic-chips a:hover {
-    border-color: #2ea043;
-    color: #73ff73;
+    border-color: var(--accent);
+    color: var(--accent);
 }
 
 /* ---------- Footer (Impressum / Datenschutz) ---------- */
@@ -320,7 +455,7 @@ body {
     justify-content: center;
     gap: 10px;
     padding: 18px 16px 24px;
-    color: #a9a9a9;
+    color: var(--text-muted);
     font-size: 13px;
 }
 
@@ -336,22 +471,22 @@ body {
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    min-width: 240px;
+    min-width: 200px;
     margin-left: auto;
-    padding: 7px 10px;
-    border: 1px solid #414650;
+    padding: 6px 10px;
+    border: 1px solid var(--border-strong);
     border-radius: 8px;
-    background: #171a1f;
-    color: #a9a9a9;
+    background: var(--surface);
+    color: var(--text-muted);
     font: inherit;
-    font-size: 14px;
+    font-size: 13px;
     cursor: pointer;
 }
 
 .palette-open:hover,
 .palette-open:focus-visible {
-    border-color: #73ff73;
-    color: #eeeeee;
+    border-color: var(--accent);
+    color: var(--text);
 }
 
 .palette-open-kbd {
@@ -360,12 +495,12 @@ body {
 
 kbd {
     padding: 1px 6px;
-    border: 1px solid #4a505a;
+    border: 1px solid var(--border-strong);
     border-bottom-width: 2px;
     border-radius: 4px;
-    background: #23272e;
-    color: #c9d1d9;
-    font-family: inherit;
+    background: var(--surface-3);
+    color: var(--text-muted);
+    font-family: var(--font-mono);
     font-size: 12px;
 }
 
@@ -374,10 +509,10 @@ kbd {
     max-height: min(560px, 80dvh);
     margin: 10vh auto auto;
     padding: 0;
-    border: 1px solid #414650;
+    border: 1px solid var(--border-strong);
     border-radius: 12px;
-    background: #1b1f25;
-    color: #eeeeee;
+    background: var(--surface-2);
+    color: var(--text);
     box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
 }
 
@@ -396,9 +531,9 @@ kbd {
     width: 100%;
     padding: 16px 18px;
     border: none;
-    border-bottom: 1px solid #333a44;
+    border-bottom: 1px solid var(--border);
     background: transparent;
-    color: #ffffff;
+    color: var(--text);
     font: inherit;
     font-size: 16px; /* 16px stops iOS from zooming into the field */
     outline: none;
@@ -421,22 +556,22 @@ kbd {
     gap: 12px;
     padding: 10px 12px;
     border-radius: 8px;
-    color: #eeeeee;
+    color: var(--text);
     text-decoration: none;
 }
 
 .palette .palette-item:hover,
 .palette .palette-item[aria-selected="true"] {
-    background: #263a2c;
-    color: #eeeeee;
+    background: var(--surface-3);
+    color: var(--text);
 }
 
 .palette-item[aria-selected="true"] .palette-item-title {
-    color: #73ff73;
+    color: var(--accent);
 }
 
 .palette-item-meta {
-    color: #8b949e;
+    color: var(--text-muted);
     font-size: 13px;
 }
 
@@ -444,58 +579,51 @@ kbd {
     min-width: 58px;
     padding: 2px 8px;
     border-radius: 999px;
-    background: #2c313a;
-    color: #a9b1bb;
+    background: var(--surface-3);
+    color: var(--text-muted);
     font-size: 12px;
     text-align: center;
 }
 
 .palette-chip-easy {
-    background: rgba(46, 160, 67, 0.2);
-    color: #73ff73;
+    background: var(--accent-soft);
+    color: var(--easy);
 }
 
 .palette-chip-medium {
     background: rgba(210, 153, 34, 0.2);
-    color: #e3b341;
+    color: var(--medium);
 }
 
 .palette-chip-hard {
     background: rgba(248, 81, 73, 0.2);
-    color: #ff7b72;
+    color: var(--hard);
 }
 
 .palette-empty {
     margin: 0;
     padding: 18px;
-    color: #8b949e;
+    color: var(--text-muted);
 }
 
 .palette-help {
     margin: 0;
     padding: 10px 14px;
-    border-top: 1px solid #333a44;
-    color: #8b949e;
+    border-top: 1px solid var(--border);
+    color: var(--text-muted);
     font-size: 12px;
 }
 
 @media (max-width: 850px) {
-    /* An icon-sized button at the top right, next to the hamburger. */
+    /* An icon-sized button next to the avatar. */
     .palette-open {
-        position: absolute;
-        top: 12px;
-        right: 18px;
         min-width: 0;
-        padding: 8px 12px;
+        padding: 7px 11px;
     }
 
     .palette-open-label,
     .palette-open-kbd {
         display: none;
-    }
-
-    .navbar {
-        position: relative;
     }
 
     .palette {

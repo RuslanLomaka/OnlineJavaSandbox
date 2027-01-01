@@ -1,6 +1,6 @@
-// The mobile hamburger toggle (.navbar-toggle) is a <details> element, so it
-// works without this script. This adds closing it on an outside click or the
-// Escape key.
+// The mobile hamburger toggle (.navbar-toggle) and the account menu
+// (.user-menu, the avatar) are <details> elements, so they work without this
+// script. This adds closing them on an outside click or the Escape key.
 //
 // It also drives the problem palette (<dialog id="palette"> in
 // fragments/navbar.html): Ctrl+K, Cmd+K, "/" or the search button opens it,

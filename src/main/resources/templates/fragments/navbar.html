@@ -5,9 +5,10 @@
 <body>
 
 <!--
-    Shared navbar: Sandbox, Problems and the search button. There are no
-    per-section dropdown menus; the Problems page shows every topic as a
-    tile, and the search palette lists every topic and problem.
+    Shared navbar: logo, Sandbox, Problems, the search button and the account
+    menu (avatar). There are no per-section dropdown menus; the Problems page
+    shows every topic as a tile, and the search palette lists every topic and
+    problem.
 
     The search button opens the problem palette (<dialog id="palette">):
     every problem, topic and page as a link, filtered as you type. Ctrl+K
@@ -23,13 +24,14 @@
 
         <a th:href="@{/}"
            class="logo">
+            <span class="logo-mark" aria-hidden="true">{ }</span>
             Online Java
         </a>
 
         <!--
-            Mobile-only hamburger toggle: reveals the rest of the navbar
-            (hidden under 850px, see site.css) without JavaScript. The
-            ":has()" selector in site.css shows/hides based on [open].
+            Mobile-only hamburger toggle: reveals the Sandbox and Problems
+            links (hidden under 850px, see site.css) without JavaScript. The
+            ":has()" selector in site.css shows/hides them based on [open].
         -->
         <details class="navbar-toggle">
             <summary class="navbar-toggle-summary"
@@ -61,7 +63,7 @@
             aria-haspopup="dialog"
             aria-controls="palette">
         <span aria-hidden="true">⌕</span>
-        <span class="palette-open-label">Search problems</span>
+        <span class="palette-open-label">Search</span>
         <kbd class="palette-open-kbd">Ctrl K</kbd>
     </button>
 
@@ -133,25 +135,31 @@
         </div>
     </dialog>
 
+    <!--
+        Account menu: a round avatar with the user's initial, which opens a
+        small panel with the login name and Log out. A <details> element, so
+        it works without JavaScript; /js/nav.js closes it on an outside click
+        or Escape. The avatar stays in the bar on phones too.
+    -->
     <div class="navbar-right">
 
-        <span th:if="${username != null}">
-            Logged in as
-            <strong th:text="${username}">
-                GitHub user
-            </strong>
-        </span>
+        <details class="user-menu" th:if="${username != null}">
+            <summary class="user-avatar"
+                     th:aria-label="'Account: ' + ${username}"
+                     th:title="${username}"
+                     th:text="${#strings.toUpperCase(#strings.substring(username, 0, 1))}">R</summary>
 
-        <form th:if="${username != null}"
-              th:action="@{/logout}"
-              method="post">
+            <div class="user-menu-panel">
+                <p class="user-menu-name">
+                    <span>Signed in as</span>
+                    <strong th:text="${username}">GitHub user</strong>
+                </p>
 
-            <button type="submit"
-                    class="logout-button">
-                Log out
-            </button>
-
-        </form>
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit" class="user-menu-item">Log out</button>
+                </form>
+            </div>
+        </details>
 
     </div>
 

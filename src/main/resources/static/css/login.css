@@ -6,7 +6,7 @@
             margin: 0;
             background: #111111;
             color: #eeeeee;
-            font-family: Consolas, monospace;
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
         }
 
         .login-page {
