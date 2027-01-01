@@ -119,7 +119,9 @@ public final class SandboxController {
    * @param slug problem slug
    * @param solutionCode solution code submitted by the user
    * @param user the signed-in user, charged one run
-   * @return test execution output
+   * @return test execution output, with compiler and stack-trace line
+   *     numbers in the user's code translated to editor lines
+   *     ({@link SolutionLineMapper})
    */
   @PostMapping(
       value = "/problems/{slug}/run",
@@ -155,7 +157,10 @@ public final class SandboxController {
     final String completeSource =
         problemDefinition.buildTestSource(solutionCode);
 
-    return executeAs(user, completeSource);
+    // The harness adds lines above the user's code; report errors with the
+    // line numbers the user sees in the editor.
+    return SolutionLineMapper.remap(executeAs(user, completeSource), completeSource,
+        solutionCode, problemDefinition.getProblem().getMethodSignature());
   }
 
   /**
